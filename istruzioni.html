@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le mie medicine — come installarla</title>
+<style>
+  body { font-family: "Segoe UI", Verdana, sans-serif; font-size: 17px; line-height: 1.5; color: #10213A; background: #EDF1F5;
+    margin: 0; padding: 24px 16px }
+  main { max-width: 720px; margin: 0 auto; background: #fff; border: 1.5px solid #C5CFDB; border-radius: 14px; padding: 24px }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; color: #0B6470 }
+  h2 { font-size: 1.2rem; margin: 22px 0 6px }
+  p { margin: 6px 0 }
+  ol, ul { margin: 6px 0; padding-left: 1.4em }
+  li { margin: 4px 0 }
+  .link { display: inline-block; font-size: 1.2rem; font-weight: 700; color: #fff; background: #0B6470; padding: 10px 16px;
+    border-radius: 10px; text-decoration: none; word-break: break-all }
+  .qr { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 10px }
+  #codice { background: #fff; padding: 8px; border: 1.5px solid #C5CFDB; border-radius: 10px; width: 196px; height: 196px }
+  .tasti { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0 }
+  .tasti button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 16px; background: #0B6470; color: #fff; cursor: pointer }
+  .tasti button.secondo { background: #fff; color: #10213A; border: 1.5px solid #C5CFDB }
+  .nota { background: #FFF0CC; border: 1.5px solid #8A5200; border-radius: 10px; padding: 10px 14px; margin-top: 18px }
+  @media print { body { background: #fff; padding: 0 } main { border: 0 } .tasti { display: none } .link { color: #0B6470; background: none; padding: 0 } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le mie medicine</h1>
+  <p>Un'app per il telefono che ricorda gli orari delle medicine, tiene il conto delle scatole, avvisa quando stanno per finire
+    e prepara la ricetta per il dottore. È gratuita, funziona su <b>iPhone</b> e su <b>Android</b>, e le medicine restano sul tuo telefono.</p>
+  <!-- Si vedono solo sullo schermo: stampare (o salvare in PDF) e mandare il foglio -->
+  <div class="tasti">
+    <button type="button" onclick="window.print()">Stampa o salva in PDF</button>
+    <button type="button" class="secondo" id="manda">Manda questo foglio</button>
+  </div>
+
+  <h2>1. Apri l'app sul telefono</h2>
+  <p>Inquadra questo codice con la fotocamera del telefono, oppure scrivi l'indirizzo nel browser (Safari su iPhone, Chrome su Android):</p>
+  <div class="qr">
+    <div id="codice" role="img" aria-label="Codice QR con l'indirizzo dell'app"></div>
+    <p><a class="link" href="https://lemiemedicine.github.io">lemiemedicine.github.io</a></p>
+  </div>
+
+  <h2>2. Mettila sulla schermata del telefono</h2>
+  <p>L'app mostra da sola una guida a passi numerati. In breve:</p>
+  <p><b>iPhone</b> (Safari): tocca <b>Condividi</b> (il quadrato con la freccia verso l'alto; se non lo vedi, prima i tre puntini <b>···</b> in basso),
+    poi <b>Aggiungi alla schermata Home</b> e <b>Aggiungi</b>.</p>
+  <p><b>Android</b> (Chrome): tocca il tasto verde <b>Installa l'app</b>, oppure i <b>tre puntini</b> in alto a destra → <b>Installa app</b>.
+    Se compare <b>Google Play Protect</b>, tocca <b>Analizza l'app</b> e conferma.</p>
+  <p>Da ora apri l'app sempre dall'icona con la capsula.</p>
+
+  <h2>3. Chiedi l'accesso</h2>
+  <p>La prima volta l'app chiede nome e cognome: tocca <b>Chiedi l'accesso</b>. Appena chi te l'ha consigliata approva, l'app si apre da sola.</p>
+
+  <h2>4. Primi passi</h2>
+  <ol>
+    <li>Tocca <b>Attiva le notifiche</b> e scegli <b>Consenti</b>: all'ora di ogni medicina arriva un avviso, anche con l'app chiusa,
+      ripetuto ogni minuto finché non premi <b>L'ho presa</b> o <b>Saltata</b>.</li>
+    <li>In <b>Impostazioni → Nome</b> scrivi il nome (e, se vuoi, il cognome) di chi prende le medicine.</li>
+    <li>In <b>Elenco medicine</b> tocca <b>Aggiungi una medicina</b>: nome, a cosa serve, quante al giorno, quante ne hai,
+      quante in una scatola, giorni e orari. Tocca <b>Salva</b> e ripeti per ogni medicina.</li>
+  </ol>
+
+  <h2>5. Tutti i giorni</h2>
+  <ul>
+    <li>All'avviso, apri l'app e tocca <b>L'ho presa</b> (o <b>Saltata</b>): le pastiglie si scalano da sole. Su Android puoi toccarlo direttamente nella notifica.</li>
+    <li>Quando compri una confezione: <b>Elenco medicine → Scatola</b> e scegli 1, 2 o 3.</li>
+    <li><b>Riepiloghi</b>: scorte, <b>ricetta per il dottore</b> e <b>diario delle dosi</b> (tocca una dose per correggerla).</li>
+    <li><b>Per il dottore</b>: le domande per la prossima visita. <b>Salute</b>: pressione, saturazione e glicemia, con la tabella da mandare al dottore.</li>
+  </ul>
+
+  <h2>6. Impostazioni</h2>
+  <ul>
+    <li><b>Persone</b>: puoi seguire anche le medicine di un familiare dallo stesso telefono; in alto nella prima pagina tocchi il suo nome.</li>
+    <li><b>Contatto del dottore</b>: WhatsApp o email, così ricetta, diario e misure gli arrivano con un tasto.</li>
+    <li><b>Avvisi alla famiglia</b>: «Manda il collegamento alla famiglia»; il familiare lo apre con Telegram e tocca «Avvia».
+      Riceve un messaggio se una medicina non viene segnata entro mezz'ora, se viene segnata come saltata o se sta per finire.</li>
+    <li><b>Fai provare l'app a qualcuno</b> e <b>Come si usa</b>, con tutte le spiegazioni.</li>
+    <li>Facoltativo, solo iPhone (meglio se lo prepara un familiare): l'avviso a voce con Comandi e «Ho preso la medicina» dall'Apple Watch.</li>
+  </ul>
+
+  <h2>7. Salva una copia</h2>
+  <p>In <b>Impostazioni → Copia di sicurezza</b> tocca <b>Salva una copia → Salva su File</b> e scegli una cartella, per esempio «Le mie medicine»
+    su iCloud Drive o Google Drive. Le volte dopo salva nella stessa cartella e tocca <b>Sostituisci</b>: resta un file solo per persona.
+    Se cambi o perdi il telefono, la ricarichi con <b>Ripristina</b>.</p>
+
+  <div class="nota">
+    <p><b>Da sapere:</b> l'app parte vuota e ognuno vede solo le medicine del proprio telefono. Al servizio degli avvisi arrivano solo nomi e orari,
+      per mandarti le notifiche, e non vengono dati a nessuno. Le notifiche su iPhone richiedono iOS 16.4 o successivo e l'app aperta dall'icona
+      della schermata Home. Per dosi e orari segui sempre le indicazioni del medico o del farmacista.</p>
+  </div>
+</main>
+
+<!-- Il codice QR si disegna con una piccola libreria: serve internet quando apri questa pagina. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  document.getElementById('manda').addEventListener('click', function () {
+    var url = 'https://lemiemedicine.github.io/istruzioni';
+    if (navigator.share) { navigator.share({ title: 'Le mie medicine: come installarla', url: url }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(url).then(function () { alert('Indirizzo copiato: incollalo in un messaggio.'); }); } catch (e) { alert(url); }
+  });
+  try {
+    new QRCode(document.getElementById('codice'), { text: 'https://lemiemedicine.github.io', width: 180, height: 180 });
+  } catch (e) {
+    document.getElementById('codice').textContent = 'Il codice si vede solo con internet: usa l\'indirizzo qui accanto.';
+  }
+</script>
+</body>
+</html>
