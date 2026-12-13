@@ -2,31 +2,2227 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Pagina di ingresso: indirizzo corto e pulito (lemiemedicine.github.io) che porta all'app vera.
-     L'app resta dov'è, così i dati di chi la usa già non si spostano. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6470">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Le mie medicine</title>
 <meta name="description" content="Ricorda gli orari delle medicine, tiene il conto delle scatole e prepara la ricetta per il dottore. Gratis.">
 <meta property="og:title" content="Le mie medicine">
 <meta property="og:description" content="Ricorda gli orari delle medicine, tiene il conto delle scatole e prepara la ricetta per il dottore. Gratis.">
-<meta property="og:image" content="https://pridigirolamo-code.github.io/medicine/icon-512.png">
+<meta property="og:image" content="https://lemiemedicine.github.io/icon-512.png">
 <meta property="og:url" content="https://lemiemedicine.github.io/">
-<meta name="theme-color" content="#0B6470">
-<link rel="icon" href="https://pridigirolamo-code.github.io/medicine/icon-192.png">
-<meta http-equiv="refresh" content="0; url=https://pridigirolamo-code.github.io/medicine/">
-<script>location.replace('https://pridigirolamo-code.github.io/medicine/' + location.search);</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #EDF1F5; color: #10213A;
-    font-family: "Segoe UI", Verdana, sans-serif; text-align: center; padding: 16px }
-  a { display: inline-block; margin-top: 12px; background: #0B6470; color: #fff; padding: 12px 20px; border-radius: 12px; text-decoration: none; font-weight: 700 }
+/* Layout: una prima pagina con l'essenziale di oggi e cinque riquadri; ogni riquadro apre la sua schermata.
+   Una colonna larga come un telefono, tasti grandi. */
+:root {
+  --bg: #EDF1F5; --surface: #FFFFFF; --ink: #10213A; --muted: #45546B; --line: #C5CFDB;
+  --pills: #0B6470; --ok: #14663A; --blue: #1B4F9C; --purple: #6A3C96; --rose: #A8334F; --warn: #8A5200; --warn-soft: #FFF0CC; --on-color: #FFFFFF;
+  --display: "Lexend", "Trebuchet MS", Verdana, sans-serif;
+  --body: "Atkinson Hyperlegible", Verdana, "Segoe UI", sans-serif;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1622; --surface: #18222F; --ink: #F1F5FA; --muted: #B3C0D0; --line: #34445A;
+  --pills: #0F7A88; --ok: #1E7F4A; --blue: #2A66C2; --purple: #7E4DB0; --rose: #B8445F; --warn: #9A6205; --warn-soft: #3D3210; --on-color: #FFFFFF;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0E1622; --surface: #18222F; --ink: #F1F5FA; --muted: #B3C0D0; --line: #34445A;
+  --pills: #0F7A88; --ok: #1E7F4A; --blue: #2A66C2; --purple: #7E4DB0; --rose: #B8445F; --warn: #9A6205; --warn-soft: #3D3210; --on-color: #FFFFFF;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 1.05rem; line-height: 1.4;
+  padding-inline: 14px; padding-block: 14px 32px }
+.app { max-width: 540px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px }
+section { display: flex; flex-direction: column; gap: 12px }
+h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; line-height: 1.15 }
+h1 { font-size: 1.6rem }
+h2 { font-size: 1.3rem }
+p { margin: 0 }
+.muted { color: var(--muted) }
+.today { font-size: 1rem; color: var(--muted) }
+.today::first-letter { text-transform: uppercase }
+.link-piccolo { background: none; border: 0; padding: 4px 0; color: var(--pills); font-weight: 700; font-size: 0.9rem; text-decoration: underline }
+
+button, input, select { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+
+.btn { border: 0; border-radius: var(--radius); padding: 10px 14px; min-height: 46px; font-weight: 700; font-size: 1.05rem;
+  color: var(--on-color); background: var(--pills); width: 100%; text-align: center }
+.btn.ghost { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line) }
+.btn.ok { background: var(--ok) }
+a.btn { display: grid; place-items: center; text-decoration: none }
+.btn.small { min-height: 36px; padding: 4px 10px; font-size: 0.92rem; width: auto }
+.btn.conta { min-width: 42px; font-size: 1.3rem; line-height: 1 }
+/* Riquadri della prima pagina e tasto per tornare */
+.menu { display: flex; flex-direction: column; gap: 8px }
+.row { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 10px 12px;
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; min-height: 60px }
+.row:hover { border-color: var(--ink) }
+.row .ico { width: 40px; height: 40px; border-radius: 10px; flex: none; display: grid; place-items: center; color: var(--on-color) }
+.row .ico svg { width: 26px; height: 26px }
+.row .txt { min-width: 0 }
+.row strong { font-family: var(--display); font-size: 1.1rem; display: block; line-height: 1.2 }
+.row span { color: var(--muted); font-size: 0.9rem }
+.c-pills { background: var(--pills) } .c-ok { background: var(--ok) } .c-blue { background: var(--blue) } .c-purple { background: var(--purple) }
+.c-rose { background: var(--rose) }
+.back { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 14px 4px 8px;
+  font-weight: 700; font-size: 0.95rem; align-self: flex-start; min-height: 36px; display: flex; align-items: center; gap: 4px }
+.back svg { width: 20px; height: 20px }
+.tre { display: flex; gap: 8px }
+.tre .btn { flex: 1; font-size: 1.4rem }
+.pair { display: flex; gap: 8px; flex-wrap: wrap }
+.pair > * { flex: 1 1 140px; display: flex; flex-direction: column; justify-content: flex-end }
+/* Orari: la scritta a sinistra, la casella dell'ora a destra, una riga per orario */
+.orari { display: flex; flex-direction: column; gap: 6px }
+.orario { display: grid; grid-template-columns: 1fr 128px; align-items: center; gap: 8px }
+.orario label { margin: 0 }
+.orario .muted { font-weight: 400 }
+/* Su iPhone la casella dell'ora ha una larghezza sua e usciva dal riquadro: la riporto alla larghezza della colonna */
+input[type=time] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; text-align: left }
+input { min-width: 0 }
+
+label { font-weight: 700; display: block; margin-bottom: 4px; font-size: 0.95rem }
+input[type=date] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; text-align: left }
+input[type=text], input[type=tel], input[type=email], input[type=number], input[type=time], input[type=date], select, textarea { width: 100%; background: var(--surface);
+  border: 1.5px solid var(--muted); border-radius: 10px; padding: 8px 10px; min-height: 44px; font-size: 1.05rem; font-family: inherit; color: inherit }
+textarea { resize: vertical }
+/* Annotazioni per il dottore: casella per spuntare a sinistra, testo al centro, cestino a destra */
+.nota { display: flex; align-items: flex-start; gap: 10px; flex-wrap: nowrap }
+.nota input[type=checkbox] { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--ok) }
+.nota .body { flex: 1 1 auto }
+.nota.fatta .testo { text-decoration: line-through; color: var(--muted) }
+.nota .data { font-size: 0.8rem; color: var(--muted) }
+
+.panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 10px }
+.panel.warn { background: var(--warn-soft); border-color: var(--warn) }
+/* Righe con il tasto a destra: dose da prendere, scatole della ricetta */
+.item.dose, .item.riga { flex-wrap: nowrap }
+.item.dose .body, .item.riga .body { flex: 1 1 auto }
+.item.dose .btn, .item.riga .btn { flex: none }
+.tasti-dose { display: flex; flex-direction: column; gap: 4px; flex: none }
+.diario-giorno { font-weight: 700; font-size: 0.95rem; margin-top: 4px }
+.diario-riga { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.95rem; padding: 2px 0; border-bottom: 1px solid var(--line) }
+.diario-riassunto { font-size: 0.95rem; padding: 0 0 6px; border-bottom: 1px solid var(--line); cursor: pointer }
+.diario-riga.tocca { cursor: pointer }
+.correzione { gap: 8px }
+.correzione .link-piccolo { align-self: center }
+/* Salute: tre tasti dei tipi di misura, giorno e ora affiancati, scelta digiuno / dopo il pasto */
+.tipi-misura { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.tipi-misura .btn { padding: 10px 4px; font-size: 0.98rem }
+.quando { display: grid; grid-template-columns: 1fr 112px; gap: 8px }
+.momenti { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.misure-tipo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px }
+.consigli { gap: 6px; font-size: 0.95rem }
+/* Codice QR: sempre nero su bianco, anche col tema scuro, così la fotocamera lo legge */
+.qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center }
+#consiglia-codice { background: #fff; padding: 12px; border-radius: 12px; width: 244px; height: 244px }
+/* Benvenuto: a tutto schermo, passi numerati grandi */
+.installa { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg);
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)) }
+.installa-box { max-width: 540px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px }
+.installa-testa { display: flex; align-items: center; gap: 12px }
+.installa-testa img { border-radius: 14px }
+.installa-grande { font-size: 1.15rem }
+.installa-tasto { font-size: 1.2rem; min-height: 56px }
+.passi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
+.passi li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: var(--radius); padding: 12px; font-size: 1.08rem }
+.passi .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--pills); color: var(--on-color);
+  display: grid; place-items: center; font-weight: 700; font-family: var(--display) }
+.simbolo { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--blue); border-radius: 8px;
+  color: var(--blue); vertical-align: middle; margin: 0 2px }
+.simbolo svg { width: 22px; height: 22px }
+/* Guida «Come si usa»: titoli da toccare, ognuno apre i suoi passi */
+.guida { gap: 0 }
+/* Persone: in prima pagina un tasto per nome; il pallino dice quante dosi dell'altra persona aspettano */
+.persone { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px }
+.persona { position: relative; border: 1.5px solid var(--pills); background: var(--surface); color: var(--pills); border-radius: 999px;
+  padding: 6px 16px; min-height: 40px; font-weight: 700; font-size: 1rem }
+.persona.attiva { background: var(--pills); color: var(--on-color) }
+.pallino { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 999px;
+  background: var(--warn); color: #fff; font-size: 0.8rem }
+/* Righe del menu delle Impostazioni: una freccetta a destra dice che si apre un'altra pagina */
+.row.sotto::after { content: "›"; margin-left: auto; font-size: 1.5rem; line-height: 1; color: var(--muted) }
+.row.sotto .txt span:empty { display: none }
+html:not(.android) .solo-android, html.android .solo-ios { display: none }
+.guida > h2, .guida > p { margin-bottom: 8px }
+.guida details { border-top: 1px solid var(--line) }
+.guida summary { cursor: pointer; font-weight: 700; padding: 12px 0; list-style: none; display: flex; justify-content: space-between; align-items: center }
+.guida summary::-webkit-details-marker { display: none }
+.guida summary::after { content: "›"; font-size: 1.4rem; line-height: 1; color: var(--muted); transition: transform .15s }
+.guida details[open] summary::after { transform: rotate(90deg) }
+.guida ol { margin: 0 0 12px; padding-left: 1.3em; font-size: 0.95rem; display: flex; flex-direction: column; gap: 6px }
+.misure-righe { gap: 0 }
+.misura-riga { display: grid; grid-template-columns: 82px 1fr auto; gap: 8px; align-items: center; padding: 6px 4px;
+  border-bottom: 1px solid var(--line); font-size: 0.92rem }
+.misura-riga.fuori-norma { background: var(--warn-soft) }
+.misura-riga .quando-riga { color: var(--muted); font-variant-numeric: tabular-nums }
+.misura-riga .valore { font-weight: 700; font-variant-numeric: tabular-nums }
+.misura-riga .fuori { color: var(--warn) }
+.misura-riga .btn.small { min-height: 32px; padding: 2px 10px; font-size: 0.85rem }
+.misure-righe > li:not(.misura-riga) { padding: 6px 0 }
+.esito-presa { color: var(--ok); font-weight: 700 } .esito-saltata { color: var(--muted); font-weight: 700 } .esito-dimenticata { color: var(--warn); font-weight: 700 }
+/* Tasti di ogni medicina: una riga sola sotto le scritte */
+.azioni { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; width: 100% }
+.azioni .btn.small { width: 100%; padding: 4px 2px; font-size: 0.86rem; white-space: nowrap }
+/* Giorni della settimana: sette caselle da accendere o spegnere */
+.giorni-campo { border: 0; margin: 0; padding: 0 }
+.giorni-campo legend { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; padding: 0 }
+.giorni { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px }
+.giorno { position: relative; margin: 0 }
+.giorno input { position: absolute; opacity: 0; inset: 0; margin: 0 }
+.giorno span { display: block; text-align: center; padding: 8px 0; border: 1.5px solid var(--line); border-radius: 8px;
+  font-weight: 700; font-size: 0.85rem; background: var(--surface); color: var(--muted) }
+.giorno input:checked + span { background: var(--pills); border-color: var(--pills); color: var(--on-color) }
+.giorno input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px }
+.tag { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 700 }
+
+.list { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0 }
+.item { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 10px 12px;
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.item.warn { background: var(--warn-soft); border-color: var(--warn) }
+.item .body { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere }
+.item .name { font-family: var(--display); font-weight: 700 }
+/* A cosa serve: un'etichetta piccola accanto al nome */
+.uso { display: inline-block; font-family: var(--body); font-weight: 700; font-size: 0.78rem; color: var(--blue);
+  border: 1.5px solid var(--blue); border-radius: 999px; padding: 0 8px; vertical-align: 2px }
+.item .when { font-family: var(--display); font-weight: 700; color: var(--pills); font-variant-numeric: tabular-nums; font-size: 0.95rem }
+.item .muted { font-size: 0.9rem }
+
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-width: 508px;
+  margin-inline: auto; background: var(--ink); color: var(--bg); border-radius: var(--radius); padding: 10px 14px; font-size: 0.95rem;
+  display: flex; gap: 14px; align-items: center; justify-content: space-between; font-weight: 700 }
+.toast button { background: var(--bg); color: var(--ink); border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700 }
+.foot { font-size: 0.82rem; color: var(--muted); border-top: 1.5px solid var(--line); padding-top: 10px }
 </style>
 </head>
 <body>
-  <main>
-    <img src="https://pridigirolamo-code.github.io/medicine/icon-192.png" alt="" width="72" height="72" style="border-radius: 16px">
-    <h1>Le mie medicine</h1>
-    <p>Un momento, sto aprendo l'app…</p>
-    <a href="https://pridigirolamo-code.github.io/medicine/">Apri l'app</a>
-  </main>
+
+<div class="app">
+
+<!-- PRIMA PAGINA: quello che serve oggi, poi i cinque riquadri -->
+<section id="casa">
+  <div>
+    <h1 id="titolo">Le mie medicine</h1>
+    <div class="persone" id="persone" hidden></div>
+    <p class="today" id="oggi"></p>
+  </div>
+
+  <div class="panel" id="notifiche-avviso" hidden>
+    <span class="tag">Notifiche</span>
+    <p>Attiva le notifiche: all'ora di ogni medicina ti avviso anche con l'app chiusa, e ripeto l'avviso finché non premi «L'ho presa» o «Saltata».</p>
+    <button class="btn" type="button" id="notifiche-attiva">Attiva le notifiche</button>
+  </div>
+
+  <div class="panel warn" id="dosi-avviso" role="status" hidden>
+    <span class="tag">È ora della medicina</span>
+    <ul class="list" id="dosi-lista"></ul>
+  </div>
+
+  <div class="panel warn" id="scorte-avviso" role="status" hidden>
+    <span class="tag" id="scorte-tag">Stanno per finire</span>
+    <p id="scorte-testo"></p>
+    <button class="btn ghost" type="button" id="scorte-ricetta">Prepara la ricetta per il dottore</button>
+    <button class="btn ghost" type="button" id="scorte-segna">Ho già chiesto la ricetta</button>
+    <button class="link-piccolo" type="button" id="scorte-non-chiesta" hidden style="align-self: flex-start">La ricetta non l'ho ancora chiesta</button>
+  </div>
+
+  <div class="panel warn" id="accessi-avviso" role="status" hidden>
+    <span class="tag">Richiesta di accesso</span>
+    <p id="accessi-avviso-testo"></p>
+    <button class="btn" type="button" data-go="imp-accessi" id="accessi-vai">Rispondi</button>
+  </div>
+
+  <div class="panel warn" id="famiglia-attesa" role="status" hidden>
+    <span class="tag">Famiglia</span>
+    <p>C'è un avviso pronto per la tua famiglia. Premi il tasto verde, poi premi «Invia» su WhatsApp.</p>
+    <a class="btn ok" id="famiglia-manda" target="_blank" rel="noopener">Manda su WhatsApp</a>
+  </div>
+
+  <div class="menu">
+    <button class="row" type="button" data-go="elenco">
+      <div class="ico c-pills"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="30" height="14" rx="7" transform="rotate(-45 20 20)"/><path d="M15 15l10 10"/></svg></div>
+      <div class="txt"><strong>Elenco medicine</strong><span id="riass-medicine"></span></div>
+    </button>
+    <button class="row" type="button" data-go="riepiloghi">
+      <div class="ico c-blue"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="24" height="30" rx="3"/><path d="M14 14h12M14 20h12M14 26h8"/></svg></div>
+      <div class="txt"><strong>Riepiloghi</strong><span>Riepilogo, ricetta per il dottore e diario delle dosi.</span></div>
+    </button>
+    <button class="row" type="button" data-go="dottore">
+      <div class="ico c-ok"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h28v18H19l-8 6v-6H6z"/><path d="M17 14a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2"/><path d="M20 22.5v.5"/></svg></div>
+      <div class="txt"><strong>Per il dottore</strong><span id="riass-dottore"></span></div>
+    </button>
+    <button class="row" type="button" data-go="salute">
+      <div class="ico c-rose"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34S5 25 5 14.5A7.5 7.5 0 0 1 20 11a7.5 7.5 0 0 1 15 3.5C35 25 20 34 20 34z"/><path d="M9 20h7l2-4 3 8 2-4h8"/></svg></div>
+      <div class="txt"><strong>Salute</strong><span id="riass-salute"></span></div>
+    </button>
+    <button class="row" type="button" data-go="impostazioni">
+      <div class="ico c-purple"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="5"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg></div>
+      <div class="txt"><strong>Impostazioni</strong><span>Nome, notifiche, dottore, famiglia, voce e copia di sicurezza.</span></div>
+    </button>
+  </div>
+
+  <p class="foot">Per dosi e orari segui sempre le indicazioni del dottore o del farmacista.<br>Versione 66</p>
+</section>
+
+<!-- ELENCO -->
+<section id="elenco" class="compatta" hidden>
+  <button class="back" type="button" data-go="casa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Torna all'inizio</button>
+  <h2>Elenco medicine</h2>
+
+  <div class="panel warn" id="scatola" hidden>
+    <h2 id="scatola-titolo">Scatola nuova</h2>
+    <div><label for="scatola-pezzi">Quante <span id="scatola-unita">pastiglie</span> ci sono in una scatola?</label>
+      <input type="number" id="scatola-pezzi" inputmode="numeric" min="1" step="1"></div>
+    <p class="muted">Lo trovi scritto sulla confezione. Basta scriverlo la prima volta: poi lo ricordo io.</p>
+    <p><b>Quante scatole hai comprato?</b></p>
+    <div class="tre">
+      <button class="btn" type="button" data-scatole="1" aria-label="1 scatola">1</button>
+      <button class="btn" type="button" data-scatole="2" aria-label="2 scatole">2</button>
+      <button class="btn" type="button" data-scatole="3" aria-label="3 scatole">3</button>
+    </div>
+    <button class="btn ghost" type="button" id="scatola-togli">Ho sbagliato: togli 1 scatola</button>
+    <button class="btn ghost" type="button" id="scatola-annulla">Annulla</button>
+  </div>
+
+  <button class="btn ok" type="button" data-go="aggiungi">Aggiungi una medicina</button>
+  <ul class="list" id="medicine-lista"></ul>
+  <p class="muted" id="medicine-vuota" hidden>Non hai ancora segnato nessuna medicina: premi «Aggiungi una medicina» qui sopra.</p>
+</section>
+
+<!-- RIEPILOGHI -->
+<section id="riepiloghi" class="compatta" hidden>
+  <button class="back" type="button" data-go="casa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Torna all'inizio</button>
+  <h2>Riepiloghi</h2>
+  <p class="muted" id="riepiloghi-vuoto" hidden>Prima aggiungi le tue medicine: poi qui trovi il riepilogo e la ricetta per il dottore.</p>
+  <button class="btn ghost" type="button" id="riepilogo-apri" hidden>Riepilogo delle medicine</button>
+  <button class="btn ghost" type="button" id="ricetta-apri" hidden>Ricetta per il dottore</button>
+  <div class="panel" id="ricetta" hidden>
+    <h2>Ricetta per il dottore</h2>
+    <p class="muted">Ti propongo le scatole per un mese, tolte quelle che hai già. Cambia i numeri con − e +, poi premi Condividi.</p>
+    <ul class="list" id="ricetta-lista"></ul>
+    <a class="btn ok" id="dottore-whatsapp" target="_blank" rel="noopener" hidden>Manda al dottore su WhatsApp</a>
+    <a class="btn" id="dottore-email" hidden>Manda al dottore per email</a>
+    <button class="link-piccolo" type="button" id="dottore-cambia" data-go="imp-dottore" style="align-self: flex-start">Aggiungi il contatto del dottore</button>
+    <div class="pair">
+      <button class="btn" type="button" id="ricetta-condividi">Condividi</button>
+      <button class="btn ghost" type="button" id="ricetta-chiudi">Chiudi</button>
+    </div>
+  </div>
+  <div class="panel" id="riepilogo" hidden>
+    <h2>Riepilogo</h2>
+    <p id="riepilogo-testo" style="white-space: pre-line"></p>
+    <div class="pair">
+      <button class="btn" type="button" id="riepilogo-condividi">Condividi</button>
+      <button class="btn ghost" type="button" id="riepilogo-chiudi">Chiudi</button>
+    </div>
+  </div>
+
+  <button class="btn ghost" type="button" id="diario-apri">Diario delle dosi</button>
+  <div class="panel" id="diario" hidden>
+    <h2>Diario delle dosi</h2>
+    <p class="muted">Le dosi degli ultimi 14 giorni: prese, saltate o dimenticate.</p>
+    <p class="muted" id="diario-suggerimento" hidden style="font-size: 0.85rem">Tocca una dose per correggerla. I giorni passati si aprono toccandoli.</p>
+    <ul class="list" id="diario-lista"></ul>
+    <p class="muted" id="diario-vuoto" hidden>Ancora niente da mostrare: il diario si riempie man mano che segni le dosi.</p>
+    <div class="pair">
+      <button class="btn" type="button" id="diario-condividi">Condividi</button>
+      <button class="btn ghost" type="button" id="diario-chiudi">Chiudi</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- PER IL DOTTORE: domande e cose da dire alla prossima visita -->
+<section id="dottore" class="compatta" hidden>
+  <button class="back" type="button" data-go="casa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Torna all'inizio</button>
+  <h2>Per il dottore</h2>
+  <p class="muted">Annota qui quello che vuoi chiedere o dire al dottore alla prossima visita. Durante la visita spunta quello che hai già chiesto.</p>
+  <form class="panel" id="nota-form">
+    <div><label for="nota-testo">Cosa vuoi chiedere?</label>
+      <textarea id="nota-testo" rows="2" maxlength="300" placeholder="Per esempio: posso prendere la Cardioaspirina la sera?" required></textarea></div>
+    <button class="btn ok" type="submit">Aggiungi</button>
+  </form>
+  <ul class="list" id="note-lista"></ul>
+  <p class="muted" id="note-vuote">Nessuna annotazione per ora.</p>
+  <div class="pair" id="note-tasti">
+    <button class="btn" type="button" id="note-condividi">Condividi l'elenco</button>
+    <button class="btn ghost" type="button" id="note-pulisci">Togli quelle già chieste</button>
+  </div>
+</section>
+
+<!-- SALUTE: pressione, saturazione e glicemia annotate quando si misurano -->
+<section id="salute" class="compatta" hidden>
+  <button class="back" type="button" data-go="casa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Torna all'inizio</button>
+  <h2>Salute</h2>
+  <p class="muted">Quando misuri pressione, saturazione o glicemia, tocca il tasto e scrivi i valori.</p>
+  <div class="tipi-misura">
+    <button class="btn" type="button" data-misura="pressione">Pressione</button>
+    <button class="btn" type="button" data-misura="saturazione">Saturazione</button>
+    <button class="btn" type="button" data-misura="glicemia">Glicemia</button>
+  </div>
+
+  <div id="misura-casa"><form class="panel warn" id="misura-form" hidden>
+    <h2 id="misura-titolo">Pressione</h2>
+    <div class="pair" data-campi="pressione">
+      <div><label for="mis-max">Massima</label><input type="number" id="mis-max" inputmode="numeric" min="40" max="300" step="1" placeholder="Per esempio: 130"></div>
+      <div><label for="mis-min">Minima</label><input type="number" id="mis-min" inputmode="numeric" min="20" max="200" step="1" placeholder="Per esempio: 80"></div>
+    </div>
+    <div data-campi="saturazione"><label for="mis-spo2">Saturazione (%)</label><input type="number" id="mis-spo2" inputmode="numeric" min="50" max="100" step="1" placeholder="Per esempio: 97"></div>
+    <div data-campi="pressione saturazione"><label for="mis-battiti">Battiti al minuto <span class="muted">(facoltativo)</span></label><input type="number" id="mis-battiti" inputmode="numeric" min="20" max="250" step="1" placeholder="Per esempio: 70"></div>
+    <div data-campi="glicemia"><label for="mis-glicemia">Glicemia (mg/dL)</label><input type="number" id="mis-glicemia" inputmode="numeric" min="10" max="700" step="1" placeholder="Per esempio: 110"></div>
+    <fieldset class="giorni-campo" data-campi="glicemia">
+      <legend>Quando l'hai misurata?</legend>
+      <div class="momenti">
+        <label class="giorno"><input type="radio" name="mis-momento" value="digiuno" checked><span>A digiuno</span></label>
+        <label class="giorno"><input type="radio" name="mis-momento" value="dopo"><span>Dopo il pasto</span></label>
+      </div>
+    </fieldset>
+    <div class="quando">
+      <div><label for="mis-giorno">Giorno</label><input type="date" id="mis-giorno"></div>
+      <div><label for="mis-ora">Ora</label><input type="time" id="mis-ora"></div>
+    </div>
+    <div class="pair">
+      <button class="btn" type="submit">Salva</button>
+      <button class="btn ghost" type="button" id="misura-annulla">Annulla</button>
+    </div>
+    <button class="btn ghost" type="button" id="misura-togli" hidden>Togli questa misura</button>
+  </form></div>
+
+  <p class="muted" id="misure-vuote">Nessuna misura per ora.</p>
+  <button class="btn ghost" type="button" id="misure-apri" hidden>Vedi i valori misurati</button>
+  <div class="panel" id="misure-tabella" hidden>
+    <h2>Valori misurati</h2>
+    <p class="muted" style="font-size: 0.9rem">Ultimi 30 giorni. In giallo i valori fuori dai limiti generali: chiedi al dottore quali valgono per te.</p>
+    <div id="misure"></div>
+    <p class="muted" id="misure-vecchie" hidden>Nessuna misura negli ultimi 30 giorni.</p>
+    <a class="btn ok" id="misure-whatsapp" target="_blank" rel="noopener" hidden>Manda al dottore su WhatsApp</a>
+    <a class="btn" id="misure-email" hidden>Manda al dottore per email</a>
+    <div class="pair">
+      <button class="btn" type="button" id="misure-condividi">Condividi</button>
+      <button class="btn ghost" type="button" id="misure-chiudi">Chiudi</button>
+    </div>
+  </div>
+  <div class="panel consigli">
+    <h2>Quando misurare</h2>
+    <p><b>Pressione:</b> al mattino, prima di colazione e delle medicine, e la sera prima di cena. Seduto, a riposo da 5 minuti, con il braccio appoggiato all'altezza del cuore.</p>
+    <p><b>Saturazione:</b> a riposo e seduto, con la mano ferma e calda e senza smalto sull'unghia. Misurala anche quando ti senti affannato.</p>
+    <p><b>Glicemia:</b> a digiuno al mattino, appena alzato. Dopo il pasto, 2 ore dopo l'inizio del pranzo o della cena.</p>
+    <p class="muted" style="font-size: 0.85rem">Sono indicazioni generali: quante volte misurare lo decide il dottore.</p>
+  </div>
+</section>
+
+<!-- AGGIUNGI O MODIFICA -->
+<section id="aggiungi" hidden>
+  <button class="back" type="button" data-go="casa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Torna all'inizio</button>
+  <h2 id="form-titolo">Aggiungi una medicina</h2>
+  <form class="panel" id="medicine-form">
+    <div><label for="med-nome">Come si chiama?</label><input type="text" id="med-nome" placeholder="Per esempio: Cardioaspirina" required></div>
+    <div><label for="med-serve-scelta">A cosa serve? <span class="muted">(facoltativo)</span></label>
+      <select id="med-serve-scelta">
+        <option value="">Scegli…</option>
+        <option>Pressione</option><option>Colesterolo</option><option>Glicemia (diabete)</option><option>Cuore</option>
+        <option>Fluidificare il sangue</option><option>Stomaco</option><option>Tiroide</option><option>Diuretico</option>
+        <option>Dolore</option><option>Prostata</option><option>Ossa</option><option>Vitamine e integratori</option>
+        <option value="altro">Altro (scrivi tu)</option>
+      </select>
+      <input type="text" id="med-serve" maxlength="40" autocomplete="off" placeholder="Scrivi a cosa serve" aria-label="A cosa serve" hidden style="margin-top: 6px"></div>
+    <div><label for="med-tipo">Che tipo è?</label>
+      <select id="med-tipo">
+        <option value="pastiglie">Pastiglie</option>
+        <option value="capsule">Capsule</option>
+        <option value="gocce">Gocce</option>
+        <option value="bustine">Bustine</option>
+        <option value="fiale">Fiale</option>
+        <option value="penne">Penne o iniezioni</option>
+        <option value="altro">Altro</option>
+      </select></div>
+    <div class="pair">
+      <div><label for="med-algiorno" id="med-algiorno-etichetta">Quante ne prendi al giorno?</label><input type="number" id="med-algiorno" inputmode="decimal" min="0.5" step="0.5" required></div>
+      <div><label for="med-rimaste">Quante te ne restano?</label><input type="number" id="med-rimaste" inputmode="decimal" min="0" step="0.5" required></div>
+    </div>
+    <div><label for="med-scatola">Quante ce ne sono in una scatola? (serve per la ricetta)</label><input type="number" id="med-scatola" inputmode="numeric" min="1" step="1"></div>
+    <div><label for="med-note">Note <span class="muted">(facoltativo)</span></label><input type="text" id="med-note" maxlength="80" placeholder="Per esempio: a stomaco pieno"></div>
+    <div><label for="med-ripeti">Ogni quanto la prendi?</label>
+      <select id="med-ripeti">
+        <option value="0">Tutti i giorni, o solo in alcuni giorni della settimana</option>
+        <option value="7">Una volta alla settimana</option>
+        <option value="14">Ogni 2 settimane</option>
+        <option value="21">Ogni 3 settimane</option>
+        <option value="28">Ogni 4 settimane</option>
+      </select></div>
+    <div id="med-inizio-campo" hidden><label for="med-inizio">Giorno della prima (o della prossima) dose</label><input type="date" id="med-inizio"></div>
+    <fieldset class="giorni-campo" id="med-giorni-campo">
+      <legend>In quali giorni la prendi?</legend>
+      <div class="giorni" id="med-giorni">
+        <label class="giorno"><input type="checkbox" value="1" checked><span>Lun</span></label>
+        <label class="giorno"><input type="checkbox" value="2" checked><span>Mar</span></label>
+        <label class="giorno"><input type="checkbox" value="3" checked><span>Mer</span></label>
+        <label class="giorno"><input type="checkbox" value="4" checked><span>Gio</span></label>
+        <label class="giorno"><input type="checkbox" value="5" checked><span>Ven</span></label>
+        <label class="giorno"><input type="checkbox" value="6" checked><span>Sab</span></label>
+        <label class="giorno"><input type="checkbox" value="0" checked><span>Dom</span></label>
+      </div>
+    </fieldset>
+    <div class="orari">
+      <div class="orario"><label for="med-ora1">A che ora la prendi?</label><input type="time" id="med-ora1"></div>
+      <div class="orario"><label for="med-ora2">Secondo orario <span class="muted">(se serve)</span></label><input type="time" id="med-ora2"></div>
+      <div class="orario"><label for="med-ora3">Terzo orario <span class="muted">(se serve)</span></label><input type="time" id="med-ora3"></div>
+    </div>
+    <button class="btn" type="submit">Salva</button>
+    <button class="btn ghost" type="button" id="med-annulla" hidden>Annulla</button>
+  </form>
+</section>
+
+<!-- IMPOSTAZIONI: le cose da preparare una volta, ognuna nella sua pagina -->
+<section id="impostazioni" class="compatta" hidden>
+  <button class="back" type="button" data-go="casa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Torna all'inizio</button>
+  <h2>Impostazioni</h2>
+  <div class="menu">
+    <button class="row sotto" type="button" data-go="imp-accessi" id="riga-accessi" hidden><div class="txt"><strong>Richieste di accesso</strong><span id="sub-accessi"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-persone"><div class="txt"><strong>Persone</strong><span id="sub-persone"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-nome"><div class="txt"><strong>Nome</strong><span id="sub-nome"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-notifiche"><div class="txt"><strong>Notifiche e avviso a voce</strong><span id="sub-notifiche"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-dottore"><div class="txt"><strong>Contatto del dottore</strong><span id="sub-dottore"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-famiglia"><div class="txt"><strong>Avvisi alla famiglia</strong><span id="riass-famiglia"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-copia"><div class="txt"><strong>Copia di sicurezza</strong><span id="sub-copia"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-memory" id="riga-memory" hidden><div class="txt"><strong>Memory</strong><span id="sub-memory"></span></div></button>
+    <button class="row sotto" type="button" data-go="imp-consiglia"><div class="txt"><strong>Fai provare l'app a qualcuno</strong><span>Con un messaggio o un codice da inquadrare.</span></div></button>
+    <button class="row sotto" type="button" data-go="imp-guida"><div class="txt"><strong>Come si usa</strong><span>Le spiegazioni, argomento per argomento.</span></div></button>
+  </div>
+</section>
+
+<section id="imp-accessi" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel" id="accessi">
+    <h2>Richieste di accesso</h2>
+    <ul class="list" id="accessi-attesa"></ul>
+    <p class="muted" id="accessi-nessuna">Nessuna richiesta in attesa.</p>
+    <span class="tag">Hanno già l'accesso</span>
+    <ul class="list" id="accessi-approvati"></ul>
+    <p class="muted" id="accessi-vecchi" hidden style="font-size: 0.88rem"></p>
+  </div>
+</section>
+
+<section id="imp-persone" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel">
+    <h2>Persone</h2>
+    <p class="muted">Da questo telefono puoi seguire anche le medicine di un'altra persona, per esempio un familiare. Ognuna ha elenco, diario, misure e ricetta separati. Le notifiche arrivano qui, con il nome davanti.</p>
+    <ul class="list" id="persone-lista"></ul>
+    <p class="muted" id="persone-senza-nome" hidden>Le persone senza nome si chiamano «Persona 1», «Persona 2»… Per scrivere il nome apri la persona e vai in Impostazioni → Nome.</p>
+  </div>
+  <form class="panel" id="persona-form">
+    <h2>Aggiungi una persona</h2>
+    <div><label for="persona-nuova">Nome <span class="muted">(facoltativo: puoi scriverlo anche dopo, in Impostazioni → Nome)</span></label><input type="text" id="persona-nuova" maxlength="30" autocomplete="off" placeholder="Per esempio: Gilda"></div>
+    <button class="btn ok" type="submit">Aggiungi</button>
+  </form>
+</section>
+<section id="imp-nome" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel">
+    <h2>Nome</h2>
+    <p class="muted" id="nome-stato"></p>
+    <button class="btn ghost" type="button" id="nome-cambia">Scrivi il nome di chi le prende</button>
+    <form class="panel" id="nome-form" hidden>
+      <div><label for="nome-persona">Di chi sono queste medicine?</label>
+        <input type="text" id="nome-persona" maxlength="30" autocomplete="off" placeholder="Per esempio: Mario"></div>
+      <div><label for="cognome-persona">Cognome <span class="muted">(facoltativo: compare nei messaggi per il dottore)</span></label>
+        <input type="text" id="cognome-persona" maxlength="40" autocomplete="off" placeholder="Per esempio: Rossi"></div>
+      <div class="pair">
+        <button class="btn" type="submit">Salva</button>
+        <button class="btn ghost" type="button" id="nome-annulla">Annulla</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="imp-notifiche" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel">
+    <h2>Notifiche</h2>
+    <p class="muted" id="notifiche-stato"></p>
+    <button class="btn" type="button" id="notifiche-attiva-imp" hidden>Attiva le notifiche</button>
+  </div>
+
+  <p class="panel solo-android">Quando arriva la notifica puoi toccare direttamente <b>«L'ho presa»</b> o <b>«Saltata»</b>, senza aprire l'app. Se non vedi i tasti, trascina la notifica verso il basso per allargarla.</p>
+
+  <div class="panel solo-ios" id="voce">
+    <h2>Avviso a voce <span class="muted" style="font-size: 0.9rem; font-weight: 400">(facoltativo)</span></h2>
+    <p class="muted">Non serve per usare l'app: è un extra che conviene far preparare una volta a un familiare. Con l'app Comandi dell'iPhone il telefono dice ad alta voce le medicine da prendere, finché non premi «L'ho presa» o «Saltata». I passi sono in «Come si usa».</p>
+    <button class="btn ghost" type="button" id="voce-copia">Copia l'indirizzo per Comandi</button>
+  </div>
+
+  <div class="panel solo-ios" id="orologio">
+    <h2>«Ho preso la medicina» dall'Apple Watch <span class="muted" style="font-size: 0.9rem; font-weight: 400">(facoltativo)</span></h2>
+    <p class="muted">Con un comando di Comandi segni le medicine dall'orologio: un tocco sul quadrante, oppure «Ehi Siri, ho preso la medicina». Segna le medicine delle ultime 3 ore non ancora segnate, di tutte le persone di questo telefono. I passi sono in «Come si usa».</p>
+    <button class="btn ghost" type="button" id="orologio-copia">Copia l'indirizzo per l'orologio</button>
+  </div>
+</section>
+
+<!-- Memory, l'assistente personale: riceve le scorte e avvisa quando una medicina sta per finire -->
+<section id="imp-memory" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <form class="panel" id="memory-form">
+    <h2>Memory</h2>
+    <p class="muted">Collegata a Memory, l'app gli manda le medicine di tutte le persone di questo telefono: quante ne restano, quante al giorno e quali dosi di oggi sono prese o saltate. Memory ti avvisa quando ne restano 10, ogni mattina finché non compri la scatola nuova, e la sera ti dice se le medicine del giorno sono state prese.</p>
+    <p class="muted" id="memory-stato" style="font-weight: 700"></p>
+    <div id="memory-entra"><label for="memory-codice">Codice di Memory</label><input type="password" id="memory-codice" autocomplete="off" maxlength="200"></div>
+    <div class="pair">
+      <button class="btn" type="submit" id="memory-collega">Collega</button>
+      <button class="btn ghost" type="button" id="memory-scollega" hidden>Scollega</button>
+    </div>
+  </form>
+</section>
+
+<section id="imp-dottore" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <form class="panel" id="dottore-form">
+    <h2>Contatto del dottore</h2>
+    <p class="muted">Scrivi il WhatsApp o l'email del dottore: basta uno dei due. Poi ricetta, diario e misure gli arrivano con un tasto.</p>
+    <div><label for="dottore-numero">WhatsApp del dottore</label><input type="tel" id="dottore-numero" autocomplete="off" placeholder="Per esempio: 333 123 4567"></div>
+    <div><label for="dottore-indirizzo">Email del dottore</label><input type="email" id="dottore-indirizzo" autocomplete="off" placeholder="Per esempio: dottore@esempio.it"></div>
+    <button class="btn" type="submit">Salva il contatto</button>
+  </form>
+</section>
+
+<section id="imp-famiglia" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel" id="telegram" hidden>
+    <h2>Su Telegram</h2>
+    <p class="muted">I familiari collegati ricevono da soli, su Telegram, un avviso se una dose non viene segnata entro mezz'ora o se una medicina sta per finire.</p>
+    <p id="tg-famiglia"></p>
+    <button class="btn ghost" type="button" id="tg-invita">Manda il collegamento alla famiglia</button>
+  </div>
+
+  <form class="panel" id="famiglia-form">
+    <h2>Su WhatsApp</h2>
+    <p class="muted" id="famiglia-stato"></p>
+    <div><label for="fam-numero">Numero WhatsApp di un familiare</label><input type="tel" id="fam-numero" autocomplete="off" placeholder="Per esempio: 333 123 4567"></div>
+    <button class="btn" type="submit">Salva il numero</button>
+  </form>
+</section>
+
+<section id="imp-copia" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel" id="copia">
+    <h2>Copia di sicurezza</h2>
+    <p class="muted" id="copia-stato">Le medicine sono salvate solo su questo telefono. Tieni una copia nelle note, nella mail o su iCloud: se cambi o perdi il telefono, la ricarichi da qui.</p>
+    <div class="pair">
+      <button class="btn" type="button" id="copia-salva">Salva una copia</button>
+      <label class="btn ghost" for="copia-file" style="display: grid; place-items: center; margin: 0">Ripristina</label>
+    </div>
+    <input type="file" id="copia-file" hidden>
+    <div class="panel warn" id="copia-conferma" hidden>
+      <p id="copia-testo"></p>
+      <div class="pair">
+        <button class="btn" type="button" id="copia-sostituisci">Sostituisci</button>
+        <button class="btn ghost" type="button" id="copia-annulla">Annulla</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="imp-consiglia" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel" id="consiglia">
+    <h2>Fai provare l'app a qualcuno</h2>
+    <p class="muted">Non serve scrivere l'indirizzo: mandalo con un messaggio, oppure fai inquadrare il codice con la fotocamera del suo telefono. Poi l'app spiega da sola come metterla sulla schermata.</p>
+    <button class="btn" type="button" id="consiglia-manda">Manda il collegamento</button>
+    <button class="btn ghost" type="button" id="consiglia-qr-apri">Mostra il codice da inquadrare</button>
+    <!-- Il foglio con le istruzioni per installarla: da stampare o mandare a chi preferisce averle su carta -->
+    <a class="btn ghost" id="consiglia-foglio" href="https://lemiemedicine.github.io/istruzioni" target="_blank" rel="noopener">Foglio delle istruzioni (da stampare o mandare)</a>
+    <div class="qr-box" id="consiglia-qr" hidden>
+      <div id="consiglia-codice" role="img" aria-label="Codice QR con l'indirizzo dell'app"></div>
+      <p class="muted">Inquadralo con la fotocamera del telefono e tocca la scritta gialla che compare.</p>
+    </div>
+  </div>
+</section>
+
+<section id="imp-guida" class="compatta" hidden>
+  <button class="back" type="button" data-torna><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Impostazioni</button>
+  <div class="panel guida">
+    <h2>Come si usa</h2>
+    <p class="muted">Tocca un argomento per leggere la spiegazione.</p>
+    <details>
+      <summary>Primi passi</summary>
+      <ol>
+        <li id="passo-home">L'app va messa sulla schermata del telefono: apri il suo indirizzo con Safari (iPhone) o Chrome (Android) e compare da sola una guida passo passo. Da lì in poi aprila sempre dall'icona con la capsula.</li>
+        <li>In Impostazioni → <b>Nome</b> scrivi il nome di chi prende le medicine.</li>
+        <li>Attiva le <b>notifiche</b> e scegli «Consenti».</li>
+        <li>Apri «Elenco medicine» → <b>Aggiungi una medicina</b>: nome, a cosa serve, quante al giorno, quante te ne restano, quante in una scatola, giorni e orari. Tocca «Salva» e ripeti per ogni medicina.</li>
+        <li>Quando hai finito, salva una <b>copia di sicurezza</b> (Impostazioni → Copia di sicurezza).</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Ogni giorno</summary>
+      <ol>
+        <li>All'ora della medicina arriva una notifica, anche con l'app chiusa.</li>
+        <li>Apri l'app: in alto c'è il riquadro giallo «È ora della medicina».</li>
+        <li>Tocca <b>L'ho presa</b>: la pastiglia si toglie dal conto. Se non la prendi, tocca <b>Saltata</b>.</li>
+        <li>Finché non tocchi uno dei due, la notifica si ripete ogni minuto.</li>
+        <li class="solo-android">Su Android puoi toccare «L'ho presa» o «Saltata» direttamente nella notifica, senza aprire l'app.</li>
+        <li>Se dopo mezz'ora la dose non è segnata, i familiari collegati ricevono un avviso.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Elenco medicine</summary>
+      <ol>
+        <li><b>Modifica</b>: cambi nome, dosi, orari o quante te ne restano.</li>
+        <li><b>Scatola</b>: quando compri una confezione, scegli 1, 2 o 3 scatole e il conto si aggiorna. Se ne hai messa una in più per sbaglio, tocca «Ho sbagliato: togli 1 scatola».</li>
+        <li><b>Calendario</b>: mette un promemoria nel calendario del telefono.</li>
+        <li><b>Togli</b>: toglie la medicina dall'elenco (per qualche secondo puoi annullare).</li>
+        <li>Quando una medicina sta per finire, in prima pagina compare un avviso giallo.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Ricetta e riepiloghi</summary>
+      <ol>
+        <li>In «Riepiloghi» → <b>Ricetta per il dottore</b> l'app propone le scatole per un mese; le cambi con − e +.</li>
+        <li>Con il contatto del dottore salvato, la mandi su WhatsApp o per email con un tasto; altrimenti usa «Condividi».</li>
+        <li>Se l'hai chiesta a voce o al telefono, tocca «Ho già chiesto la ricetta» nell'avviso giallo.</li>
+        <li><b>Riepilogo</b>: tutte le medicine, quante ne restano e per quanti giorni bastano.</li>
+        <li><b>Diario delle dosi</b>: le dosi degli ultimi 14 giorni. Per correggerne una, toccala e scegli «Presa» o «Saltata».</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Per il dottore</summary>
+      <ol>
+        <li>Scrivi le domande da fare alla prossima visita e tocca «Aggiungi».</li>
+        <li>Durante la visita spunta quelle già chieste.</li>
+        <li>«Condividi l'elenco» manda le domande ancora da fare; «Togli quelle già chieste» fa pulizia.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Salute: pressione, saturazione, glicemia</summary>
+      <ol>
+        <li>Quando misuri, tocca Pressione, Saturazione o Glicemia, scrivi i valori e tocca «Salva».</li>
+        <li><b>Vedi i valori misurati</b> apre la tabella degli ultimi 30 giorni; i valori insoliti sono in giallo.</li>
+        <li>Per correggere o togliere una misura tocca <b>Modifica</b> sulla sua riga.</li>
+        <li>Sotto la tabella la mandi al dottore con un tasto. In fondo alla pagina trovi quando è meglio misurare.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Avvisi alla famiglia</summary>
+      <ol>
+        <li><b>Telegram</b> (consigliato): tocca «Manda il collegamento alla famiglia» e invialo. Il familiare lo apre con Telegram e tocca «Avvia».</li>
+        <li>Da quel momento riceve da solo un messaggio se una dose non è segnata entro mezz'ora o se una medicina sta per finire.</li>
+        <li><b>WhatsApp</b>: se scrivi il numero di un familiare, l'app prepara il messaggio e tu lo invii con un tasto.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Avviso a voce (solo iPhone, facoltativo)</summary>
+      <ol>
+        <li>Non serve per usare l'app: è un extra, ed è meglio che lo prepari un familiare.</li>
+        <li>Con l'app Comandi il telefono può dire ad alta voce le medicine da prendere, anche con l'app chiusa.</li>
+        <li>In Impostazioni → Notifiche e avviso a voce tocca «Copia l'indirizzo per Comandi» e incollalo in un comando con: Alle ore → Imposta volume → indirizzo → Ottieni contenuti dell'URL → Leggi ad alta voce.</li>
+        <li>Fai un comando per ogni orario (tieni premuto → Duplica, poi cambia l'ora) e controlla che «Automazione» sia acceso e «Avvisa» spento.</li>
+        <li>La voce parla solo se la medicina non è ancora segnata come presa.</li>
+      </ol>
+    </details>
+    <details class="solo-ios">
+      <summary>«Ho preso la medicina» dall'Apple Watch (facoltativo)</summary>
+      <ol>
+        <li>In Impostazioni → Notifiche e avviso a voce tocca «Copia l'indirizzo per l'orologio».</li>
+        <li>Apri l'app Comandi, tocca + e crea un comando nuovo, senza «Ora del giorno».</li>
+        <li>Cerca <b>URL</b>, aggiungilo e incolla l'indirizzo. Poi cerca e aggiungi <b>Ottieni contenuti dell'URL</b> e <b>Mostra risultato</b>.</li>
+        <li>Chiama il comando <b>Ho preso la medicina</b>. Nelle sue informazioni (ⓘ) accendi «Mostra su Apple Watch».</li>
+        <li>Sull'orologio: tieni premuto il quadrante → Modifica → aggiungi la complicazione <b>Comandi</b> e scegli «Ho preso la medicina».</li>
+        <li>All'avviso tocca il pulsante sul quadrante, o dì «Ehi Siri, ho preso la medicina»: l'orologio ti dice cosa ha segnato.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Copia di sicurezza</summary>
+      <ol>
+        <li>Medicine, diario, misure e annotazioni stanno solo su questo telefono.</li>
+        <li>Ogni tanto, in Impostazioni → Copia di sicurezza, tocca <b>Salva una copia</b> e tienila su iCloud, Google Drive o nella mail.</li>
+        <li>Se cambi o perdi il telefono, apri l'app sul nuovo e tocca <b>Ripristina</b>, poi scegli il file della copia.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+</div>
+
+<!-- ACCESSO: un telefono nuovo può usare l'app solo dopo il permesso di chi la gestisce -->
+<div class="installa" id="accesso" hidden>
+  <div class="installa-box">
+    <div class="installa-testa"><img src="icon-192.png" alt="" width="64" height="64"><h1>Le mie medicine</h1></div>
+    <form class="installa-box" id="accesso-form">
+      <p class="installa-grande">Per usare l'app serve il permesso di chi te l'ha consigliata. Scrivi il tuo nome e tocca «Chiedi l'accesso».</p>
+      <div><label for="accesso-nome">Il tuo nome e cognome</label>
+        <input type="text" id="accesso-nome" maxlength="40" autocomplete="name" placeholder="Per esempio: Mario Rossi" required></div>
+      <div class="panel warn" id="accesso-avvertenza">
+        <p><b>Prima di cominciare</b></p>
+        <p>«Le mie medicine» è un aiuto per ricordare le medicine, fatto da un privato. Non è un dispositivo medico e non sostituisce il dottore o il farmacista.</p>
+        <p>Gli avvisi possono non arrivare (telefono spento, senza internet, servizio fermo): non contare solo sull'app e tieni sempre un controllo in più, come un familiare o la sveglia.</p>
+        <p>Per dosi e orari segui sempre le indicazioni del dottore.</p>
+      </div>
+      <button class="btn ok installa-tasto" type="submit">Chiedi l'accesso</button>
+    </form>
+    <div class="panel warn" id="accesso-attesa" hidden>
+      <p class="installa-grande"><b>Richiesta inviata.</b></p>
+      <p>Appena viene approvata, l'app si apre da sola. Puoi chiudere l'app e riaprirla più tardi.</p>
+    </div>
+    <p class="panel warn" id="accesso-rifiutato" hidden>L'accesso non è stato concesso. Se pensi che sia un errore, chiedi a chi ti ha consigliato l'app e poi richiedilo qui sotto.</p>
+    <p class="muted" style="font-size: 0.88rem"><b>Privacy:</b> le tue medicine restano su questo telefono. Al servizio degli avvisi arrivano solo nomi e orari,
+      e solo dopo l'approvazione, per mandarti le notifiche: non vengono dati a nessuno e vengono cancellati se l'accesso viene tolto.</p>
+  </div>
+</div>
+
+<!-- BENVENUTO: aperta dal browser del telefono, l'app spiega come metterla sulla schermata Home -->
+<div class="installa" id="installa" hidden>
+  <div class="installa-box">
+    <div class="installa-testa"><img src="icon-192.png" alt="" width="64" height="64"><h1>Le mie medicine</h1></div>
+    <p class="installa-grande">Prima di iniziare, metti l'app sulla schermata del telefono. Ci vuole un minuto: poi la apri con un tocco, come le altre app.</p>
+
+    <ol class="passi" id="installa-ios" hidden>
+      <li><span class="num">1</span><div>Tocca il tasto <b>Condividi</b>
+        <span class="simbolo" aria-label="Condividi"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v14M9 8l5-5 5 5"/><path d="M9 12H6v13h16V12h-3"/></svg></span>: il quadrato con la freccia verso l'alto, in basso sullo schermo. Se non lo vedi, tocca prima i tre puntini <b>···</b> in basso.</div></li>
+      <li><span class="num">2</span><div>Scorri l'elenco verso l'alto e tocca <b>Aggiungi alla schermata Home</b>
+        <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="20" height="20" rx="5"/><path d="M14 9v10M9 14h10"/></svg></span>.</div></li>
+      <li><span class="num">3</span><div>Tocca <b>Aggiungi</b>, in alto a destra.</div></li>
+      <li><span class="num">4</span><div>Chiudi questa pagina e apri l'app dall'icona con la capsula, sulla schermata del telefono.</div></li>
+    </ol>
+
+    <div id="installa-android" hidden>
+      <button class="btn ok installa-tasto" type="button" id="installa-tasto" hidden>Installa l'app</button>
+      <ol class="passi">
+        <li><span class="num">1</span><div>Tocca i <b>tre puntini ⋮</b> in alto a destra.</div></li>
+        <li><span class="num">2</span><div>Tocca <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.</div></li>
+        <li><span class="num">3</span><div>Conferma con <b>Installa</b> (o <b>Aggiungi</b>).</div></li>
+        <li><span class="num">4</span><div>Se compare un messaggio di <b>Google Play Protect</b>, tocca <b>Analizza l'app</b> e aspetta: è un controllo normale per le app installate da un sito. Poi conferma l'installazione.</div></li>
+        <li><span class="num">5</span><div>Apri l'app dall'icona con la capsula, sulla schermata del telefono.</div></li>
+      </ol>
+    </div>
+
+    <p class="muted">Le medicine scritte qui nel browser non passano nell'app: inseriscile dopo, aprendo l'app dall'icona.</p>
+    <button class="link-piccolo" type="button" id="installa-salta">Continua senza installare</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-testo"></span><button type="button" id="toast-annulla" hidden>Annulla</button></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var GIORNO = 86400000, SOGLIA = 7, GIORNI_FARMACIA = 3;
+  var CONSIGLIO = 'Chiedi la ricetta al dottore o passa in farmacia.';
+  var TIPI = { pastiglie: ['pastiglia', 'pastiglie'], capsule: ['capsula', 'capsule'], gocce: ['goccia', 'gocce'],
+    bustine: ['bustina', 'bustine'], fiale: ['fiala', 'fiale'], penne: ['penna', 'penne'], altro: ['dose', 'dosi'] };
+  var ORARI = ['med-ora1', 'med-ora2', 'med-ora3'];
+
+  // --- memoria locale (solo su questo dispositivo) ---
+  // Più persone sullo stesso telefono: ogni persona ha i suoi dati, con il suo prefisso («medicine.p…»).
+  // La prima persona usa le chiavi di sempre, così i dati di prima restano dove sono. Per cambiare persona si ricarica la pagina.
+  var DEL_TELEFONO = ['profilo', 'profili', 'accesso', 'accesso-chiesto', 'memory-codice', 'memory-stato'];
+  var PROFILO = ''; try { PROFILO = JSON.parse(localStorage.getItem('medicine.profilo') || '""') || ''; } catch (e) {}
+  function chiaveDi(chiave, profilo) {
+    var p = profilo === undefined ? PROFILO : profilo;
+    return 'medicine.' + (p && DEL_TELEFONO.indexOf(chiave) < 0 ? p + '.' : '') + chiave;
+  }
+  function leggi(chiave, base, profilo) { try { var v = localStorage.getItem(chiaveDi(chiave, profilo)); return v ? JSON.parse(v) : base; } catch (e) { return base; } }
+  function scrivi(chiave, v, profilo) { try { localStorage.setItem(chiaveDi(chiave, profilo), JSON.stringify(v)); } catch (e) {} }
+
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function giornoBreve(isoData) { var p = isoData.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }); }
+  function minuti(o) { var p = o.split(':'); return +p[0] * 60 + +p[1]; }
+  function oraAdesso() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function giorniDa(isoData) {
+    var p = isoData.split('-'), o = new Date();
+    return Math.max(0, Math.round((new Date(o.getFullYear(), o.getMonth(), o.getDate()) - new Date(+p[0], +p[1] - 1, +p[2])) / GIORNO));
+  }
+
+  // --- avvisi in basso ---
+  var toastTimer, annulla;
+  function avviso(testo, undo) {
+    $('toast-testo').textContent = testo; annulla = undo; $('toast-annulla').hidden = !undo; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').hidden = true; }, undo ? 8000 : 4000);
+  }
+  $('toast-annulla').addEventListener('click', function () { if (annulla) annulla(); $('toast').hidden = true; });
+
+  // --- schermate ---
+  // La prima pagina e quattro schermate. Ogni schermata aperta entra nella cronologia,
+  // così anche il tasto «indietro» del telefono riporta alla schermata di prima.
+  // pila: le schermate aperte dopo la prima pagina, nell'ordine.
+  var SCHERMATE = ['casa', 'elenco', 'aggiungi', 'riepiloghi', 'dottore', 'salute', 'impostazioni',
+    'imp-accessi', 'imp-persone', 'imp-nome', 'imp-notifiche', 'imp-dottore', 'imp-famiglia', 'imp-copia', 'imp-memory', 'imp-consiglia', 'imp-guida'], pila = [];
+  function mostra(nome) {
+    if (SCHERMATE.indexOf(nome) < 0) nome = 'casa';
+    SCHERMATE.forEach(function (s) { $(s).hidden = s !== nome; });
+    window.scrollTo(0, 0);
+    if (nome === 'impostazioni') disegnaImpostazioni();
+    if (nome === 'imp-dottore') riempiDottore();
+    if (nome === 'imp-notifiche') disegnaNotifiche();
+  }
+  function vai(nome) {
+    if (nome === 'casa') { if (pila.length) history.go(-pila.length); else mostra('casa'); return; }
+    history.pushState(null, '', '#' + nome); pila.push(nome); mostra(nome);
+  }
+  function torna() { if (pila.length) history.back(); else mostra('casa'); }
+  // Le pagine dentro Impostazioni hanno il tasto per tornare indietro al menu.
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-torna]')) torna(); });
+  window.addEventListener('popstate', function () {
+    var nome = location.hash.slice(1);
+    if (nome) pila.pop(); else pila = [];
+    mostra(nome);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    // Dai riquadri «Aggiungi» si parte sempre da un modulo vuoto.
+    if (b.dataset.go === 'aggiungi') chiudiModifica();
+    vai(b.dataset.go);
+  });
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+  // --- famiglia ---
+  // Facoltativo. L'app non può spedire messaggi da sola: prepara il testo e la persona lo manda dal proprio WhatsApp con un tasto.
+  var RITARDO = 30, FIRMA = ' (Messaggio da «Le mie medicine»)';
+  var daMandare = leggi('da-mandare', []), tgFamiglia = 0;
+  function numeroFamiglia() { return leggi('famiglia', ''); }
+  function pulisciNumero(testo) {
+    var n = String(testo).replace(/\D/g, '').replace(/^00/, '');
+    if (/^3\d{8,9}$/.test(n)) n = '39' + n; // cellulare italiano scritto senza prefisso
+    return /^\d{8,15}$/.test(n) ? n : '';
+  }
+  function disegnaFamiglia() {
+    var n = numeroFamiglia();
+    $('famiglia-stato').textContent = n ? 'Gli avvisi vanno al numero +' + n + '. Per spegnerli, cancella il numero e salva.'
+      : 'Facoltativo. Se scrivi un numero, preparo un messaggio WhatsApp quando una medicina sta per finire o dopo mezz\'ora che non è segnata come presa.';
+    if (document.activeElement !== $('fam-numero')) $('fam-numero').value = n ? '+' + n : '';
+    $('famiglia-attesa').hidden = !n || !daMandare.length;
+    var attivi = [];
+    if (tgFamiglia) attivi.push('Telegram: ' + (tgFamiglia === 1 ? '1 familiare' : tgFamiglia + ' familiari'));
+    if (n) attivi.push('WhatsApp: +' + n);
+    $('riass-famiglia').textContent = attivi.length ? attivi.join(' · ') : 'Nessun avviso attivo.';
+    $('famiglia-manda').href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(daMandare.join('\n'));
+  }
+  function avvisaFamiglia(testo) {
+    daMandare.push((nomePersona() ? nomePersona() + ' – ' : '') + testo + FIRMA); scrivi('da-mandare', daMandare); disegnaFamiglia();
+    avviso('Premi «Manda su WhatsApp» per avvisare la tua famiglia.');
+  }
+  $('famiglia-manda').addEventListener('click', function () { daMandare = []; scrivi('da-mandare', daMandare); $('famiglia-attesa').hidden = true; });
+  $('famiglia-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var scritto = $('fam-numero').value.trim(), n = pulisciNumero(scritto);
+    if (scritto && !n) { avviso('Il numero non sembra giusto. Controllalo.'); return; }
+    scrivi('famiglia', n); $('fam-numero').blur();
+    if (!n) { daMandare = []; scrivi('da-mandare', daMandare); }
+    avviso(n ? 'Numero salvato.' : 'Avvisi alla famiglia spenti.'); giro();
+  });
+
+  // --- scorte ---
+  // Con gli orari la scorta scende solo quando si preme «L'ho presa»; senza orari il tasto non c'è e scende da sola ogni giorno.
+  var medicine = leggi('lista', []);
+  function contaDaSola(m) { return !(m.orari && m.orari.length); }
+  // Giorni della settimana (0 = domenica, come getDay). Senza «giorni» la medicina si prende tutti i giorni.
+  var NOMI_GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+  // Con «ogni» (giorni tra una dose e l'altra, per esempio 14) conta il giorno di partenza «inizio»: si prende quel giorno e ogni «ogni» giorni dopo.
+  function prende(m, data) {
+    if (m.ogni && m.inizio) {
+      var p = m.inizio.split('-'), da = new Date(+p[0], +p[1] - 1, +p[2]), d = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+      var passati = Math.round((d - da) / GIORNO);
+      return passati >= 0 && passati % m.ogni === 0;
+    }
+    return !m.giorni || m.giorni.indexOf(data.getDay()) >= 0;
+  }
+  function ogniGiorno(m) { return !m.giorni && !m.ogni; }
+  function prossimaDose(m) { var d = new Date(); for (var i = 0; i < 400 && !prende(m, d); i++) d.setDate(d.getDate() + 1); return d; }
+  function ogniQuanto(n) { return n === 7 ? 'ogni settimana' : n % 7 === 0 ? 'ogni ' + n / 7 + ' settimane' : 'ogni ' + n + ' giorni'; }
+  function quando(m) {
+    if (m.ogni) {
+      var dopo = prossimaDose(m), oggiStesso = iso(dopo) === iso(new Date());
+      return quante(m, m.alGiorno) + ' ' + ogniQuanto(m.ogni) + ' · ' + (oggiStesso ? 'oggi' : 'prossima ' + dopo.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long' }));
+    }
+    if (!m.giorni) return quante(m, m.alGiorno) + ' al giorno';
+    return quante(m, m.alGiorno) + ' (' + [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return m.giorni.indexOf(d) >= 0; }).map(function (d) { return NOMI_GIORNI[d]; }).join(', ') + ')';
+  }
+  // Dosi già passate da «dal» a ieri, contando solo i giorni in cui la medicina si prende.
+  function dosiPassate(m) {
+    if (ogniGiorno(m)) return giorniDa(m.dal);
+    var p = m.dal.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), oggi = new Date(), n = 0;
+    oggi.setHours(0, 0, 0, 0);
+    while (d < oggi) { if (prende(m, d)) n++; d.setDate(d.getDate() + 1); }
+    return n;
+  }
+  function restano(m) { return Math.max(0, contaDaSola(m) ? m.rimaste - m.alGiorno * dosiPassate(m) : m.rimaste); }
+  // Per quanti giorni di calendario basta: con alcuni giorni liberi nella settimana dura di più.
+  function bastano(m) {
+    var dosi = Math.floor(restano(m) / m.alGiorno + 1e-6);
+    if (ogniGiorno(m)) return dosi;
+    var d = new Date(), giorni = 0;
+    while (dosi > 0 && giorni < 3660) { if (prende(m, d)) dosi--; d.setDate(d.getDate() + 1); giorni++; }
+    return giorni;
+  }
+  function numero(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
+  function quante(m, n) { return numero(n) + ' ' + (TIPI[m.tipo] || TIPI.altro)[n === 1 ? 0 : 1]; }
+  function durata(m) { var g = bastano(m); return g <= 0 ? 'È finita' : g === 1 ? 'Basta per 1 giorno' : 'Basta per ' + g + ' giorni'; }
+  function salva() { scrivi('lista', medicine); disegna(); controllaDosi(); sincronizza(); mandaMemoria(); }
+
+  function disegna() {
+    $('oggi').textContent = 'Oggi è ' + new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+    var ul = $('medicine-lista'); ul.textContent = '';
+    // Riepilogo e ricetta mettono in cima quelle che finiscono prima; l'elenco invece va in ordine d'orario
+    // (prima quella del mattino), con in fondo quelle senza orario.
+    medicine.sort(function (a, b) { return bastano(a) - bastano(b); });
+    medicine.slice().sort(function (a, b) {
+      return (a.orari[0] || '99:99').localeCompare(b.orari[0] || '99:99') || a.nome.localeCompare(b.nome, 'it');
+    }).forEach(function (m) {
+      var r = restano(m), li = document.createElement('li'); li.className = 'item' + (bastano(m) <= SOGLIA ? ' warn' : '');
+      var corpo = document.createElement('div'); corpo.className = 'body';
+      var n = document.createElement('div'); n.className = 'name'; n.textContent = m.nome;
+      if (m.serve) { var uso = document.createElement('span'); uso.className = 'uso'; uso.textContent = m.serve; n.appendChild(document.createTextNode(' ')); n.appendChild(uso); }
+      var o = document.createElement('div'); o.className = 'when';
+      o.textContent = quando(m) + (m.orari.length ? ' · ore ' + m.orari.join(', ') : '');
+      var d = document.createElement('div');
+      d.textContent = (r === 1 ? 'Resta ' : 'Restano ') + quante(m, r) + ' · ' + durata(m).toLowerCase() + (m.richiesta ? ' · ricetta richiesta il ' + giornoBreve(m.richiesta) : '');
+      corpo.appendChild(n); corpo.appendChild(o); corpo.appendChild(d);
+      // Ricetta segnata come richiesta per sbaglio (per esempio toccando WhatsApp senza poi inviare): si toglie da qui.
+      if (m.richiesta) {
+        var no = document.createElement('button'); no.type = 'button'; no.className = 'link-piccolo'; no.textContent = 'Non l\'ho chiesta';
+        no.setAttribute('aria-label', 'Ricetta di ' + m.nome + ' non ancora chiesta');
+        no.addEventListener('click', function () { nonChiesta([m]); });
+        corpo.appendChild(no);
+      }
+      // Quante ce ne sono in una scatola: si vede subito se il numero salvato è giusto.
+      var sc = document.createElement('div'); sc.className = 'muted';
+      sc.textContent = m.scatola ? 'Scatola da ' + quante(m, m.scatola) : 'Scatola: numero non indicato (tocca Modifica)';
+      corpo.appendChild(sc);
+      if (m.note) { var nota = document.createElement('div'); nota.className = 'muted'; nota.textContent = m.note; corpo.appendChild(nota); }
+      var nuova = document.createElement('button'); nuova.type = 'button'; nuova.className = 'btn ghost small'; nuova.textContent = 'Scatola'; nuova.setAttribute('aria-label', 'Scatola nuova di ' + m.nome);
+      nuova.addEventListener('click', function () { apriScatola(m); });
+      var cambia = document.createElement('button'); cambia.type = 'button'; cambia.className = 'btn ghost small'; cambia.textContent = 'Modifica';
+      cambia.addEventListener('click', function () { apriModifica(m); });
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'btn ghost small'; t.textContent = 'Togli';
+      t.addEventListener('click', function () {
+        if (inModifica === m) chiudiModifica();
+        if (inScatola === m) chiudiScatola();
+        medicine = medicine.filter(function (x) { return x !== m; }); salva();
+        avviso(m.calendario ? 'Medicina tolta. Toglila anche dal calendario del telefono.' : 'Medicina tolta.', function () { medicine.push(m); salva(); });
+      });
+      // I tasti stanno in una griglia da due colonne, sotto le scritte.
+      var azioni = document.createElement('div'); azioni.className = 'azioni';
+      azioni.appendChild(cambia); azioni.appendChild(nuova);
+      if (m.orari.length) {
+        var c = document.createElement('button'); c.type = 'button'; c.className = 'btn ghost small'; c.textContent = 'Calendario';
+        c.setAttribute('aria-label', 'Metti nel calendario ' + m.nome);
+        c.addEventListener('click', function () { scaricaCalendario(m); });
+        azioni.appendChild(c);
+      }
+      azioni.appendChild(t);
+      li.appendChild(corpo); li.appendChild(azioni); ul.appendChild(li);
+    });
+    $('medicine-vuota').hidden = medicine.length > 0;
+    $('riepiloghi-vuoto').hidden = medicine.length > 0;
+    $('riepilogo-apri').hidden = !medicine.length || !$('riepilogo').hidden;
+    $('ricetta-apri').hidden = !medicine.length || !$('ricetta').hidden;
+    if (!medicine.length) { $('riepilogo').hidden = true; $('ricetta').hidden = true; }
+    $('riepilogo-testo').textContent = riepilogo();
+
+    var poche = medicine.filter(function (m) { return bastano(m) <= SOGLIA; });
+    // Se per tutte quelle che stanno per finire la ricetta è già stata chiesta, non propongo di chiederla di nuovo.
+    var daChiedere = poche.filter(function (m) { return !m.richiesta; });
+    // Ricetta chiesta da qualche giorno e scatole non ancora registrate: ricordo di passare in farmacia.
+    var daRitirare = medicine.filter(function (m) { return m.richiesta && giorniDa(m.richiesta) >= GIORNI_FARMACIA; });
+    $('scorte-avviso').hidden = !poche.length && !daRitirare.length;
+    $('scorte-tag').textContent = poche.length ? 'Stanno per finire' : 'Da ritirare in farmacia';
+    $('scorte-testo').textContent = (poche.length ? poche.map(function (m) {
+      return m.nome + ': ' + durata(m).toLowerCase() + (m.richiesta ? ', ricetta già richiesta' : '') + '.';
+    }).join(' ') + ' ' + (daChiedere.length ? CONSIGLIO : 'Quando compri le scatole, in «Elenco medicine» premi «Scatola».') : '') +
+      (daRitirare.length ? (poche.length ? ' ' : '') + 'Ricetta richiesta da qualche giorno per ' + daRitirare.map(function (m) { return m.nome; }).join(', ') +
+        ': ricordati di passare in farmacia, poi registra le scatole con «Scatola».' : '');
+    $('scorte-ricetta').hidden = !daChiedere.length; $('scorte-segna').hidden = !daChiedere.length;
+    $('scorte-non-chiesta').hidden = !daRitirare.length;
+    $('riass-medicine').textContent = !medicine.length ? 'Non hai ancora segnato nessuna medicina.'
+      : (medicine.length === 1 ? '1 medicina' : medicine.length + ' medicine') + (poche.length === 0 ? ': le scorte bastano.'
+        : poche.length === 1 ? ': 1 sta per finire.' : ': ' + poche.length + ' stanno per finire.');
+
+    // La famiglia viene avvisata una volta sola per ogni medicina che sta per finire.
+    if (numeroFamiglia() && !serverAvvisa) {
+      var dette = leggi('scorte-dette', []), nuove = poche.filter(function (m) { return dette.indexOf(m.id) < 0; });
+      scrivi('scorte-dette', poche.map(function (m) { return m.id; }));
+      if (nuove.length) avvisaFamiglia(nuove.map(function (m) {
+        return bastano(m) <= 0 ? 'È finita la medicina: ' + m.nome + '.' : 'Sta per finire la medicina: ' + m.nome + '. ' + durata(m) + '.';
+      }).join(' '));
+    }
+    disegnaFamiglia();
+  }
+
+  // «Modifica» riempie il modulo con la medicina scelta; Salva la sostituisce.
+  var inModifica = null;
+  function apriModifica(m) {
+    inModifica = m;
+    $('med-nome').value = m.nome; $('med-tipo').value = m.tipo; $('med-algiorno').value = m.alGiorno;
+    $('med-rimaste').value = Math.round(restano(m) * 100) / 100;
+    $('med-scatola').value = m.scatola || ''; $('med-note').value = m.note || ''; impostaServe(m.serve || '');
+    ORARI.forEach(function (id, i) { $(id).value = m.orari[i] || ''; });
+    document.querySelectorAll('#med-giorni input').forEach(function (c) { c.checked = !m.giorni || m.giorni.indexOf(+c.value) >= 0; });
+    $('med-ripeti').value = String(m.ogni || 0); $('med-inizio').value = m.ogni ? iso(prossimaDose(m)) : ''; aggiornaRipeti();
+    $('form-titolo').textContent = 'Modifica la medicina'; $('med-annulla').hidden = false;
+    vai('aggiungi');
+    avviso('Cambia quello che serve, poi premi Salva.');
+  }
+
+  // «Scatola nuova»: chiedo quante ce ne sono in una scatola (la prima volta) e quante scatole sono arrivate,
+  // poi le aggiungo a quelle che restano. Il riquadro sta fuori dall'elenco, così il ridisegno ogni mezzo minuto non lo tocca.
+  var inScatola = null;
+  function apriScatola(m) {
+    inScatola = m;
+    $('scatola-titolo').textContent = 'Scatola nuova: ' + m.nome;
+    $('scatola-unita').textContent = (TIPI[m.tipo] || TIPI.altro)[1];
+    $('scatola-pezzi').value = m.scatola || '';
+    $('scatola').hidden = false; $('scatola').scrollIntoView({ block: 'start' });
+    if (!m.scatola) $('scatola-pezzi').focus();
+  }
+  function chiudiScatola() { inScatola = null; $('scatola').hidden = true; }
+  $('scatola-annulla').addEventListener('click', chiudiScatola);
+  // Per chi ha messo una scatola in più per sbaglio: la tolgo da quelle che restano (con Annulla per qualche secondo).
+  $('scatola-togli').addEventListener('click', function () {
+    var m = inScatola, pezzi = Math.round(+$('scatola-pezzi').value);
+    if (!m) return;
+    if (!(pezzi > 0)) { avviso('Scrivi prima quante ce ne sono in una scatola.'); $('scatola-pezzi').focus(); return; }
+    var prima = { rimaste: m.rimaste, dal: m.dal, scatola: m.scatola };
+    m.rimaste = Math.max(0, restano(m) - pezzi); m.scatola = pezzi;
+    if (contaDaSola(m)) m.dal = iso(new Date());
+    chiudiScatola(); salva();
+    var r = restano(m);
+    avviso('Tolta 1 scatola: ' + (r === 1 ? 'ora ti resta ' : 'ora ti restano ') + quante(m, r) + '.',
+      function () { m.rimaste = prima.rimaste; m.dal = prima.dal; m.scatola = prima.scatola; salva(); });
+  });
+  document.querySelectorAll('[data-scatole]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = inScatola, n = +b.dataset.scatole, pezzi = Math.round(+$('scatola-pezzi').value);
+      if (!m) return;
+      if (!(pezzi > 0)) { avviso('Scrivi prima quante ce ne sono in una scatola.'); $('scatola-pezzi').focus(); return; }
+      var prima = { rimaste: m.rimaste, dal: m.dal, scatola: m.scatola, richiesta: m.richiesta };
+      // Sono arrivate le scatole: la ricetta chiesta è fatta.
+      m.rimaste = restano(m) + n * pezzi; m.scatola = pezzi; delete m.richiesta;
+      // Senza orari la scorta scende da sola a partire da «dal»: riparto da oggi con il conto nuovo.
+      if (contaDaSola(m)) m.dal = iso(new Date());
+      chiudiScatola(); salva();
+      var r = restano(m);
+      avviso((n === 1 ? 'Aggiunta 1 scatola' : 'Aggiunte ' + n + ' scatole') + ': ' + (r === 1 ? 'ora ti resta ' : 'ora ti restano ') + quante(m, r) + '.',
+        function () { m.rimaste = prima.rimaste; m.dal = prima.dal; m.scatola = prima.scatola; if (prima.richiesta) m.richiesta = prima.richiesta; salva(); });
+    });
+  });
+  // «A cosa serve»: un menu con le voci più comuni; «Altro» apre la casella per scriverlo.
+  function impostaServe(valore) {
+    var voci = Array.prototype.map.call($('med-serve-scelta').options, function (o) { return o.value; });
+    var tra = !valore || (voci.indexOf(valore) >= 0 && valore !== 'altro');
+    $('med-serve-scelta').value = tra ? valore : 'altro';
+    $('med-serve').value = tra ? '' : valore; $('med-serve').hidden = tra;
+  }
+  function leggiServe() { var s = $('med-serve-scelta').value; return s === 'altro' ? $('med-serve').value.trim() : s; }
+  $('med-serve-scelta').addEventListener('change', function () {
+    $('med-serve').hidden = this.value !== 'altro';
+    if (this.value === 'altro') $('med-serve').focus();
+  });
+  // «Ogni quanto»: per le medicine a settimane alterne (per esempio una penna ogni 2 settimane) al posto dei giorni
+  // della settimana si chiede il giorno della prima dose, e «al giorno» diventa «ogni volta».
+  function aggiornaRipeti() {
+    var ogni = +$('med-ripeti').value || 0;
+    $('med-inizio-campo').hidden = !ogni; $('med-giorni-campo').hidden = !!ogni;
+    $('med-algiorno-etichetta').textContent = ogni ? 'Quante ne prendi ogni volta?' : 'Quante ne prendi al giorno?';
+    if (ogni && !$('med-inizio').value) $('med-inizio').value = iso(new Date());
+  }
+  $('med-ripeti').addEventListener('change', aggiornaRipeti);
+  function chiudiModifica() {
+    inModifica = null; $('medicine-form').reset(); $('med-serve').hidden = true; aggiornaRipeti();
+    $('form-titolo').textContent = 'Aggiungi una medicina'; $('med-annulla').hidden = true;
+  }
+  $('med-annulla').addEventListener('click', function () { chiudiModifica(); torna(); });
+
+  // --- riepilogo ---
+  // Un testo semplice con scorte e dosi di tutte le medicine, da leggere o da mandare (medico, farmacia, famiglia).
+  function riepilogo() {
+    return titoloApp() + ', ' + new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) + ':\n' +
+      medicine.map(function (m) {
+        var r = restano(m), g = bastano(m);
+        return '• ' + m.nome + (m.serve ? ', per ' + m.serve.toLowerCase() : '') + ': ' + (r === 1 ? 'resta ' : 'restano ') + quante(m, r) + ', ' + quando(m) +
+          (m.orari.length ? ' (ore ' + m.orari.join(', ') + ')' : '') + ', ' + (g <= 0 ? 'è finita' : g === 1 ? 'basta per 1 giorno' : 'basta per ' + g + ' giorni') + '.';
+      }).join('\n');
+  }
+  $('riepilogo-apri').addEventListener('click', function () {
+    $('riepilogo').hidden = false; $('riepilogo-apri').hidden = true; disegna(); $('riepilogo').scrollIntoView({ block: 'nearest' });
+  });
+  $('riepilogo-chiudi').addEventListener('click', function () { $('riepilogo').hidden = true; disegna(); });
+  // Risponde true se il testo è stato davvero condiviso o copiato (false se la persona ha chiuso il menu).
+  function condividi(titolo, testo) {
+    if (navigator.share) return navigator.share({ title: titolo, text: testo }).then(function () { return true; }, function () { return false; });
+    try { return navigator.clipboard.writeText(testo).then(function () { avviso('Testo copiato: incollalo dove vuoi.'); return true; }); }
+    catch (e) { avviso('Non riesco a condividere da questo telefono: copia il testo a mano.'); return Promise.resolve(false); }
+  }
+  $('riepilogo-condividi').addEventListener('click', function () { condividi('Le mie medicine', riepilogo()); });
+
+  // --- ricetta per il dottore ---
+  // Propongo le scatole per un mese tolte quelle che restano; senza la grandezza della scatola ne propongo una.
+  var GIORNI_RICETTA = 30, scatole = {};
+  function proposta(m) {
+    var giorniDose = m.ogni ? Math.ceil(GIORNI_RICETTA / m.ogni) : m.giorni ? Math.round(GIORNI_RICETTA * m.giorni.length / 7) : GIORNI_RICETTA;
+    var manca = m.alGiorno * giorniDose - restano(m);
+    return manca <= 0 ? 0 : m.scatola ? Math.ceil(manca / m.scatola - 1e-6) : 1;
+  }
+  function disegnaRicetta() {
+    var ul = $('ricetta-lista'); ul.textContent = '';
+    medicine.forEach(function (m) {
+      var n = scatole[m.id] || 0, li = document.createElement('li'); li.className = 'item riga';
+      var corpo = document.createElement('div'); corpo.className = 'body';
+      var nome = document.createElement('div'); nome.className = 'name'; nome.textContent = m.nome;
+      var quanto = document.createElement('div'); quanto.textContent = n === 0 ? 'Nessuna scatola' : n === 1 ? '1 scatola' : n + ' scatole';
+      corpo.appendChild(nome); corpo.appendChild(quanto);
+      [['−', -1], ['+', 1]].forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost small conta'; b.textContent = t[0];
+        b.setAttribute('aria-label', (t[1] < 0 ? 'Una scatola in meno di ' : 'Una scatola in più di ') + m.nome);
+        b.addEventListener('click', function () { scatole[m.id] = Math.max(0, (scatole[m.id] || 0) + t[1]); disegnaRicetta(); });
+        li.appendChild(b);
+      });
+      li.insertBefore(corpo, li.firstChild); ul.appendChild(li);
+    });
+    disegnaDottore();
+  }
+  function ricetta() {
+    var righe = medicine.filter(function (m) { return scatole[m.id] > 0; }).map(function (m) {
+      return '• ' + m.nome + ': ' + (scatole[m.id] === 1 ? '1 scatola' : scatole[m.id] + ' scatole');
+    });
+    return righe.length ? 'Buongiorno dottore, le chiedo la ricetta' + (nomeCompleto() ? ' per ' + nomeCompleto() : '') + ':\n' + righe.join('\n') + '\nGrazie.' : '';
+  }
+  $('ricetta-apri').addEventListener('click', function () {
+    scatole = {}; medicine.forEach(function (m) { scatole[m.id] = proposta(m); });
+    $('ricetta').hidden = false; $('ricetta-apri').hidden = true; disegnaRicetta(); $('ricetta').scrollIntoView({ block: 'nearest' });
+  });
+  $('ricetta-chiudi').addEventListener('click', function () { $('ricetta').hidden = true; disegna(); });
+  $('scorte-ricetta').addEventListener('click', function () { vai('riepiloghi'); $('ricetta-apri').click(); });
+  // Ricetta chiesta in un altro modo (al telefono, di persona): la segno senza mandare niente.
+  $('scorte-segna').addEventListener('click', function () {
+    var segnate = medicine.filter(function (m) { return bastano(m) <= SOGLIA && !m.richiesta; });
+    segnate.forEach(function (m) { m.richiesta = iso(new Date()); });
+    salva();
+    avviso('Segnato: ricetta già richiesta.', function () { segnate.forEach(function (m) { delete m.richiesta; }); salva(); });
+  });
+  // Togliere il segno «ricetta richiesta» messo per sbaglio: la medicina torna tra quelle da chiedere.
+  function nonChiesta(lista) {
+    var prima = lista.map(function (m) { return m.richiesta; });
+    lista.forEach(function (m) { delete m.richiesta; }); salva();
+    avviso(lista.length === 1 ? 'Tolto: ricetta di ' + lista[0].nome + ' non ancora chiesta.' : 'Tolto: ricette non ancora chieste.',
+      function () { lista.forEach(function (m, i) { m.richiesta = prima[i]; }); salva(); });
+  }
+  $('scorte-non-chiesta').addEventListener('click', function () {
+    nonChiesta(medicine.filter(function (m) { return m.richiesta && giorniDa(m.richiesta) >= GIORNI_FARMACIA; }));
+  });
+  // Segno la ricetta come chiesta: finché non arrivano le scatole nuove non la ripropongo in prima pagina.
+  function segnaChieste(chieste) {
+    chieste.forEach(function (m) { m.richiesta = iso(new Date()); });
+    salva(); avviso('Segnato: ricetta già richiesta al dottore.');
+  }
+  $('ricetta-condividi').addEventListener('click', function () {
+    var testo = ricetta();
+    if (!testo) { avviso('Non hai scelto nessuna scatola: aggiungine con +.'); return; }
+    var chieste = medicine.filter(function (m) { return scatole[m.id] > 0; });
+    condividi('Ricetta per il dottore', testo).then(function (fatto) { if (fatto) segnaChieste(chieste); });
+  });
+
+  // --- contatto del dottore ---
+  // Con il WhatsApp o l'email del dottore salvati, la ricetta si apre già indirizzata a lui: resta solo da premere «Invia».
+  function dottore() { return leggi('dottore', { whatsapp: '', email: '' }); }
+  function disegnaDottore() {
+    var d = dottore(), testo = ricetta();
+    $('dottore-whatsapp').hidden = !d.whatsapp; $('dottore-email').hidden = !d.email;
+    $('dottore-whatsapp').href = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(testo);
+    $('dottore-email').href = 'mailto:' + d.email + '?subject=' + encodeURIComponent('Richiesta ricetta') + '&body=' + encodeURIComponent(testo);
+    $('dottore-cambia').textContent = d.whatsapp || d.email ? 'Cambia il contatto del dottore' : 'Aggiungi il contatto del dottore';
+    $('ricetta-condividi').textContent = d.whatsapp || d.email ? 'Condividi in un altro modo' : 'Condividi';
+  }
+  ['dottore-whatsapp', 'dottore-email'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      if (!ricetta()) { e.preventDefault(); avviso('Non hai scelto nessuna scatola: aggiungine con +.'); return; }
+      // Non posso sapere se poi premi «Invia»: la segno come chiesta quando apri il messaggio.
+      segnaChieste(medicine.filter(function (m) { return scatole[m.id] > 0; }));
+    });
+  });
+  // Il contatto si scrive in Impostazioni: il modulo mostra sempre quello salvato.
+  function riempiDottore() { var d = dottore(); $('dottore-numero').value = d.whatsapp ? '+' + d.whatsapp : ''; $('dottore-indirizzo').value = d.email; }
+  riempiDottore();
+  // Dalla ricetta il tasto porta alle Impostazioni (data-go): lì scorro fino al contatto.
+  $('dottore-cambia').addEventListener('click', function () { setTimeout(function () { $('dottore-form').scrollIntoView({ block: 'start' }); }, 0); });
+  $('dottore-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var scritto = $('dottore-numero').value.trim(), numero = pulisciNumero(scritto), email = $('dottore-indirizzo').value.trim();
+    if (scritto && !numero) { avviso('Il numero del dottore non sembra giusto. Controllalo.'); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { avviso('L\'email del dottore non sembra giusta. Controllala.'); return; }
+    scrivi('dottore', { whatsapp: numero, email: email });
+    riempiDottore(); disegnaDottore(); disegnaMisure();
+    avviso(numero || email ? 'Contatto del dottore salvato.' : 'Contatto del dottore tolto.');
+  });
+
+  $('medicine-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = $('med-nome').value.trim(), alGiorno = +$('med-algiorno').value, rimaste = +$('med-rimaste').value;
+    if (!nome || !(alGiorno > 0) || !(rimaste >= 0)) { avviso('Controlla i numeri che hai scritto.'); return; }
+    var orari = ORARI.map(function (id) { return $(id).value; }).filter(function (o, i, tutti) { return o && tutti.indexOf(o) === i; }).sort();
+    var giorni = Array.prototype.filter.call(document.querySelectorAll('#med-giorni input'), function (c) { return c.checked; }).map(function (c) { return +c.value; });
+    // Ogni 1, 2, 3 o 4 settimane: conta il giorno della prima (o prossima) dose, i giorni della settimana non servono.
+    var ogni = +$('med-ripeti').value || 0, inizio = ogni ? $('med-inizio').value : '';
+    if (ogni && !inizio) { avviso('Scrivi il giorno della prima (o della prossima) dose.'); return; }
+    if (ogni) giorni = undefined;
+    else if (!giorni.length) { avviso('Scegli almeno un giorno della settimana.'); return; }
+    // Tutti e sette i giorni: non lo segno, così vale «tutti i giorni».
+    else if (giorni.length === 7) giorni = undefined;
+    // Stesso nome: aggiorno la medicina che c'è già invece di farne una doppia.
+    var stessoNome = medicine.filter(function (m) { return m.nome.toLowerCase() === nome.toLowerCase(); })[0], vecchia = inModifica || stessoNome;
+    medicine = medicine.filter(function (m) { return m !== inModifica && m !== stessoNome; });
+    // Tengo lo stesso identificativo, così le dosi già segnate oggi restano segnate.
+    medicine.push({ id: vecchia ? vecchia.id : Date.now(), nome: nome, tipo: $('med-tipo').value, alGiorno: alGiorno, rimaste: rimaste,
+      note: $('med-note').value.trim() || undefined, serve: leggiServe() || undefined,
+      scatola: Math.round(+$('med-scatola').value) > 0 ? Math.round(+$('med-scatola').value) : 0,
+      dal: iso(new Date()), orari: orari, giorni: giorni, ogni: ogni || undefined, inizio: inizio || undefined, dalleOre: oraAdesso(), calendario: !!(vecchia && vecchia.calendario),
+      // La ricetta chiesta resta segnata, a meno che le scorte non siano state aumentate a mano.
+      richiesta: vecchia && vecchia.richiesta && rimaste <= restano(vecchia) ? vecchia.richiesta : undefined });
+    var daAggiornare = vecchia && vecchia.calendario && (vecchia.nome !== nome || vecchia.orari.join() !== orari.join() || vecchia.alGiorno !== alGiorno ||
+      String(vecchia.giorni || '') !== String(giorni || '') || (vecchia.ogni || 0) !== ogni || (vecchia.inizio || '') !== inizio);
+    // Dopo il salvataggio mostro l'elenco: se venivo dall'elenco ci torno, altrimenti l'elenco prende il posto del modulo.
+    chiudiModifica();
+    if (pila[pila.length - 2] === 'elenco') history.back();
+    else { if (pila.length) { history.replaceState(null, '', '#elenco'); pila[pila.length - 1] = 'elenco'; } mostra('elenco'); }
+    avviso(daAggiornare ? 'Medicina salvata. Aggiorna anche il promemoria nel calendario del telefono.' : 'Medicina salvata.');
+    salva();
+    // Il permesso serve per far comparire l'avviso anche quando la pagina non è in primo piano.
+    try { if (orari.length && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (err) {}
+  });
+
+  // --- calendario del telefono ---
+  // Con l'app chiusa gli avvisi non arrivano: per questo ogni medicina può diventare un promemoria giornaliero
+  // nel calendario del telefono, che suona da solo. Il file contiene un appuntamento per ogni orario.
+  function perCalendario(testo) { return String(testo).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n'); }
+  function calendario(m) {
+    // Il primo appuntamento cade nel primo giorno (da oggi) in cui la medicina si prende.
+    var primo = new Date(); while (!prende(m, primo)) primo.setDate(primo.getDate() + 1);
+    var oggi = iso(primo).replace(/-/g, ''), timbro = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    var ripeti = m.ogni ? 'RRULE:FREQ=DAILY;INTERVAL=' + m.ogni : m.giorni ? 'RRULE:FREQ=WEEKLY;BYDAY=' + m.giorni.map(function (d) { return ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d]; }).join(',') : 'RRULE:FREQ=DAILY';
+    var dose = m.alGiorno / m.orari.length, righe = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Le mie medicine//IT', 'CALSCALE:GREGORIAN'];
+    m.orari.forEach(function (o, i) {
+      // Stesso identificativo a ogni salvataggio: rimettendola nel calendario il promemoria si aggiorna invece di raddoppiare.
+      righe.push('BEGIN:VEVENT', 'UID:' + encodeURIComponent(m.nome.toLowerCase()) + '-' + (i + 1) + '@le-mie-medicine', 'DTSTAMP:' + timbro,
+        'DTSTART:' + oggi + 'T' + o.replace(':', '') + '00', 'DURATION:PT5M', ripeti,
+        'SUMMARY:' + perCalendario('Medicina: ' + m.nome + ' (' + quante(m, dose) + ')'),
+        'DESCRIPTION:' + perCalendario((m.note ? m.note + '. ' : '') + 'Apri «Le mie medicine» e premi «L\'ho presa».'),
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + perCalendario('È ora di prendere: ' + m.nome), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+    });
+    return righe.concat('END:VCALENDAR').join('\r\n') + '\r\n';
+  }
+  function scaricaCalendario(m) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([calendario(m)], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'medicina-' + m.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    m.calendario = true; scrivi('lista', medicine);
+    avviso('Apri il file scaricato e conferma: il promemoria entra nel calendario.');
+  }
+
+  // --- orari ---
+  // Finché la pagina è aperta controllo ogni mezzo minuto se è arrivata l'ora di una medicina.
+  // Ogni dose resta in cima finché la persona non preme «L'ho presa».
+  function giornata() { var g = leggi('dosi', null), oggi = iso(new Date()); return g && g.giorno === oggi ? g : { giorno: oggi, fatte: [], dette: [] }; }
+
+  // --- diario ---
+  // Ogni dose finisce nel diario: presa, saltata (di proposito) o dimenticata (giorno finito senza segnarla).
+  // Tengo gli ultimi 60 giorni.
+  var diario = leggi('diario', []);
+  // alle: l'ora in cui la dose è stata segnata (se arriva dal server, quella del tocco sull'orologio o sulla notifica).
+  function annota(giorno, m, ora, esito, alle) {
+    var chiave = m.id + '|' + ora;
+    diario = diario.filter(function (e) { return !(e.g === giorno && e.k === chiave); });
+    diario.push({ g: giorno, k: chiave, nome: m.nome, ora: ora, esito: esito, alle: esito === 'dimenticata' ? '' : alle || oraAdesso() });
+    var limite = iso(new Date(Date.now() - 60 * GIORNO));
+    diario = diario.filter(function (e) { return e.g >= limite; });
+    scrivi('diario', diario);
+  }
+  // Quando cambia il giorno, le dosi di ieri rimaste senza risposta diventano «dimenticate».
+  function chiudiGiornata() {
+    var g = leggi('dosi', null), oggi = iso(new Date());
+    if (!g || g.giorno === oggi) return;
+    var p = g.giorno.split('-'), quel = new Date(+p[0], +p[1] - 1, +p[2]);
+    medicine.forEach(function (m) {
+      if (!prende(m, quel) || m.dal > g.giorno) return;
+      m.orari.forEach(function (o) {
+        if (m.dal === g.giorno && o < m.dalleOre) return;
+        if (g.fatte.indexOf(m.id + '|' + o) < 0) annota(g.giorno, m, o, 'dimenticata');
+      });
+    });
+    scrivi('dosi', { giorno: oggi, fatte: [], dette: [] });
+  }
+  function dosiDaPrendere() {
+    var g = giornata(), adesso = oraAdesso(), oggi = iso(new Date()), dosi = [];
+    medicine.forEach(function (m) {
+      // Oggi non è un giorno in cui la si prende: nessun avviso.
+      if (!prende(m, new Date())) return;
+      m.orari.forEach(function (o) {
+        // Gli orari già passati quando la medicina è stata segnata non contano.
+        if (o > adesso || (m.dal === oggi && o < m.dalleOre)) return;
+        if (g.fatte.indexOf(m.id + '|' + o) < 0) dosi.push({ m: m, ora: o, chiave: m.id + '|' + o });
+      });
+    });
+    return dosi.sort(function (a, b) { return a.ora.localeCompare(b.ora); });
+  }
+  function notifica(testo) {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then(function (r) {
+      return r.showNotification('Le mie medicine', { body: testo, icon: 'icon-192.png', tag: 'medicina', renotify: true });
+    }).catch(function () {});
+  }
+  function controllaDosi() {
+    var g = giornata(), dosi = dosiDaPrendere(), ul = $('dosi-lista'); ul.textContent = '';
+    dosi.forEach(function (d) {
+      var dose = d.m.alGiorno / d.m.orari.length;
+      var li = document.createElement('li'); li.className = 'item dose';
+      var corpo = document.createElement('div'); corpo.className = 'body';
+      var n = document.createElement('div'); n.className = 'name'; n.textContent = d.m.nome;
+      var o = document.createElement('div'); o.textContent = 'Ore ' + d.ora + ' · ' + quante(d.m, dose);
+      corpo.appendChild(n); corpo.appendChild(o);
+      if (d.m.note) { var nota = document.createElement('div'); nota.className = 'muted'; nota.textContent = d.m.note; corpo.appendChild(nota); }
+      var tasti = document.createElement('div'); tasti.className = 'tasti-dose';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'L\'ho presa';
+      b.addEventListener('click', function () {
+        var oggi = giornata(); oggi.fatte.push(d.chiave); scrivi('dosi', oggi);
+        // Ogni dose presa toglie dalla scorta la sua parte della quantità giornaliera.
+        d.m.rimaste = Math.max(0, d.m.rimaste - dose);
+        annota(oggi.giorno, d.m, d.ora, 'presa');
+        salva(); avviso('Bene, l\'ho segnato.');
+      });
+      // Saltata di proposito: l'avviso sparisce ma la scorta non scende.
+      var s = document.createElement('button'); s.type = 'button'; s.className = 'btn ghost small'; s.textContent = 'Saltata';
+      s.setAttribute('aria-label', 'Non l\'ho presa: ' + d.m.nome + ' delle ' + d.ora);
+      s.addEventListener('click', function () {
+        var oggi = giornata(); oggi.fatte.push(d.chiave); scrivi('dosi', oggi);
+        annota(oggi.giorno, d.m, d.ora, 'saltata');
+        salva();
+        avviso('Segnata come saltata: le pastiglie restano nel conto.', function () {
+          var g2 = giornata(); g2.fatte = g2.fatte.filter(function (k) { return k !== d.chiave; }); scrivi('dosi', g2);
+          diario = diario.filter(function (e) { return !(e.g === g2.giorno && e.k === d.chiave); }); scrivi('diario', diario);
+          salva();
+        });
+      });
+      tasti.appendChild(b); tasti.appendChild(s);
+      li.appendChild(corpo); li.appendChild(tasti); ul.appendChild(li);
+    });
+    $('dosi-avviso').hidden = !dosi.length;
+    // Nessuna dose in attesa: tolgo dal telefono le notifiche delle medicine rimaste nel centro notifiche.
+    if (!dosi.length && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function (r) {
+      if (r && r.getNotifications) return r.getNotifications({ tag: 'medicina' }).then(function (l) { l.forEach(function (n) { n.close(); }); });
+    }).catch(function () {});
+    // Dopo mezz'ora senza «L'ho presa» preparo l'avviso per la famiglia, una volta sola per ogni dose.
+    if (numeroFamiglia() && !serverAvvisa) {
+      var adesso = minuti(oraAdesso()), giaDette = g.famiglia || [];
+      var saltate = dosi.filter(function (d) { return adesso - minuti(d.ora) >= RITARDO && giaDette.indexOf(d.chiave) < 0; });
+      if (saltate.length) {
+        g.famiglia = giaDette.concat(saltate.map(function (d) { return d.chiave; })); scrivi('dosi', g);
+        avvisaFamiglia('Medicina non segnata come presa: ' + saltate.map(function (d) { return d.m.nome + ' delle ore ' + d.ora; }).join(', ') + '.');
+      }
+    }
+    var nuove = dosi.filter(function (d) { return g.dette.indexOf(d.chiave) < 0; });
+    if (!nuove.length) return;
+    g.dette = g.dette.concat(nuove.map(function (d) { return d.chiave; })); scrivi('dosi', g);
+    var testo = 'È ora di prendere: ' + nuove.map(function (d) { return d.m.nome + (d.m.note ? ' (' + d.m.note + ')' : ''); })
+      .filter(function (n, i, tutti) { return tutti.indexOf(n) === i; }).join(', ') + '.';
+    avviso(testo); notifica(testo);
+    try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+    parla(testo);
+  }
+  // Voce: iPhone e Chrome fanno parlare la pagina solo dopo che è stata toccata almeno una volta.
+  // Al primo tocco dico una frase vuota, così la voce è «sbloccata» e all'ora della medicina parla davvero.
+  function parla(testo) {
+    try { var u = new SpeechSynthesisUtterance(testo); u.lang = 'it-IT'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  function sbloccaVoce() {
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    ['pointerdown', 'touchend', 'keydown'].forEach(function (t) { document.removeEventListener(t, sbloccaVoce, true); });
+  }
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, sbloccaVoce, true); });
+  // --- diario: schermata ---
+  function etichettaGiorno(isoData) {
+    var p = isoData.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function esitoTesto(e) { return e.esito === 'presa' ? 'presa' + (e.alle ? ' alle ' + e.alle : '') : e.esito; }
+  function vociDiario() {
+    var limite = iso(new Date(Date.now() - 13 * GIORNO));
+    return diario.filter(function (e) { return e.g >= limite; })
+      .sort(function (a, b) { return b.g.localeCompare(a.g) || a.ora.localeCompare(b.ora) || a.nome.localeCompare(b.nome); });
+  }
+  // Le dosi di oggi segnate prima che esistesse il diario (o mai annotate) le ricavo dall'elenco di quelle fatte:
+  // le aggiungo come prese, senza l'ora esatta che non era stata salvata.
+  function completaOggi() {
+    var g = giornata(), aggiunte = 0;
+    g.fatte.forEach(function (k) {
+      if (diario.some(function (e) { return e.g === g.giorno && e.k === k; })) return;
+      var p = k.split('|'), m = medicine.filter(function (x) { return String(x.id) === p[0]; })[0];
+      if (!m) return;
+      diario.push({ g: g.giorno, k: k, nome: m.nome, ora: p[1], esito: 'presa', alle: '' }); aggiunte++;
+    });
+    if (aggiunte) scrivi('diario', diario);
+  }
+  // Oggi: l'elenco di ogni dose. Giorni passati: una riga sola, «Tutte prese» oppure solo quelle saltate o dimenticate.
+  function giorniDiario() {
+    var giorni = [], perGiorno = {};
+    vociDiario().forEach(function (e) {
+      if (!perGiorno[e.g]) { perGiorno[e.g] = []; giorni.push(e.g); }
+      perGiorno[e.g].push(e);
+    });
+    return giorni.map(function (g) { return { g: g, voci: perGiorno[g] }; });
+  }
+  function riassunto(voci) {
+    var mancate = voci.filter(function (e) { return e.esito !== 'presa'; });
+    var elenco = mancate.map(function (e) { return e.nome + ' delle ' + e.ora + ' (' + e.esito + ')'; }).join(', ');
+    if (!mancate.length) return 'Tutte prese';
+    return mancate.length === voci.length ? 'Nessuna presa: ' + elenco : 'Tutte prese tranne: ' + elenco;
+  }
+  function nomeGiorno(g) { var t = etichettaGiorno(g); return (g === iso(new Date()) ? 'Oggi, ' : '') + t.charAt(0).toUpperCase() + t.slice(1); }
+  // Correggere una voce: «Era presa» / «Era saltata». Il conto delle pastiglie si sistema di conseguenza.
+  function correggi(e, esito) {
+    var prima = { esito: e.esito, alle: e.alle }, p = e.k.split('|'), m = medicine.filter(function (x) { return String(x.id) === p[0]; })[0];
+    var dose = m && m.orari.length ? m.alGiorno / m.orari.length : 0, cambio = (prima.esito === 'presa' ? 1 : 0) - (esito === 'presa' ? 1 : 0);
+    e.esito = esito; e.alle = esito === 'presa' ? '' : e.alle;
+    if (m && cambio) m.rimaste = Math.max(0, m.rimaste + cambio * dose);
+    scrivi('diario', diario); salva(); disegnaDiario();
+    avviso('Corretto: ' + e.nome + ' delle ' + e.ora + ' ora risulta ' + esito + '.', function () {
+      e.esito = prima.esito; e.alle = prima.alle;
+      if (m && cambio) m.rimaste = Math.max(0, m.rimaste - cambio * dose);
+      scrivi('diario', diario); salva(); disegnaDiario();
+    });
+  }
+  var giorniAperti = [], inCorrezione = null;
+  function disegnaDiario() {
+    completaOggi();
+    var ul = $('diario-lista'), giorni = giorniDiario(), oggi = iso(new Date()); ul.textContent = '';
+    giorni.forEach(function (d) {
+      var t = document.createElement('li'); t.className = 'diario-giorno'; t.textContent = nomeGiorno(d.g);
+      ul.appendChild(t);
+      // I giorni passati sono una riga sola; toccandola si apre l'elenco di quel giorno, per correggere.
+      if (d.g !== oggi && giorniAperti.indexOf(d.g) < 0) {
+        var r = document.createElement('li'), testo = riassunto(d.voci);
+        r.className = 'diario-riassunto ' + (testo === 'Tutte prese' ? 'esito-presa' : 'esito-dimenticata'); r.textContent = testo + ' ›';
+        r.setAttribute('role', 'button'); r.tabIndex = 0;
+        r.addEventListener('click', function () { giorniAperti.push(d.g); disegnaDiario(); });
+        ul.appendChild(r); return;
+      }
+      d.voci.forEach(function (e) {
+        // La riga si tocca per correggerla: sotto si apre un riquadro solo per quella dose.
+        var li = document.createElement('li'); li.className = 'diario-riga tocca'; li.setAttribute('role', 'button'); li.tabIndex = 0;
+        var sx = document.createElement('span'); sx.textContent = e.ora + ' ' + e.nome;
+        var dx = document.createElement('span'); dx.className = 'esito-' + e.esito; dx.textContent = esitoTesto(e);
+        li.appendChild(sx); li.appendChild(dx); ul.appendChild(li);
+        li.addEventListener('click', function () { inCorrezione = inCorrezione === e ? null : e; disegnaDiario(); });
+        if (inCorrezione !== e) return;
+        var box = document.createElement('li'); box.className = 'panel warn correzione';
+        var titolo = document.createElement('b'); titolo.textContent = e.nome + ' delle ' + e.ora;
+        var ora = document.createElement('span'); ora.className = 'muted'; ora.textContent = 'Ora risulta: ' + e.esito;
+        var tasti = document.createElement('div'); tasti.className = 'pair';
+        ['presa', 'saltata'].forEach(function (esito) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (e.esito === esito ? ' ghost' : '');
+          b.textContent = esito === 'presa' ? 'Presa' : 'Saltata';
+          b.addEventListener('click', function () { inCorrezione = null; if (e.esito !== esito) correggi(e, esito); else disegnaDiario(); });
+          tasti.appendChild(b);
+        });
+        var chiudi = document.createElement('button'); chiudi.type = 'button'; chiudi.className = 'link-piccolo'; chiudi.textContent = 'Annulla';
+        chiudi.addEventListener('click', function () { inCorrezione = null; disegnaDiario(); });
+        box.appendChild(titolo); box.appendChild(ora); box.appendChild(tasti); box.appendChild(chiudi); ul.appendChild(box);
+      });
+      // Un giorno passato aperto si richiude con il tasto sotto le sue dosi, o toccando il suo titolo.
+      if (d.g !== oggi) {
+        var richiudi = function () { giorniAperti = giorniAperti.filter(function (g) { return g !== d.g; }); inCorrezione = null; disegnaDiario(); };
+        var c = document.createElement('li'); c.className = 'diario-richiudi';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'link-piccolo'; b.textContent = 'Richiudi ' + nomeGiorno(d.g).toLowerCase() + ' ‹';
+        b.addEventListener('click', richiudi); c.appendChild(b); ul.appendChild(c);
+        t.setAttribute('role', 'button'); t.tabIndex = 0; t.style.cursor = 'pointer'; t.textContent += ' ‹'; t.addEventListener('click', richiudi);
+      }
+    });
+    $('diario-vuoto').hidden = giorni.length > 0; $('diario-condividi').hidden = !giorni.length;
+    $('diario-suggerimento').hidden = !giorni.length;
+  }
+  $('diario-apri').addEventListener('click', function () {
+    chiudiGiornata(); $('diario').hidden = false; $('diario-apri').hidden = true; disegnaDiario(); $('diario').scrollIntoView({ block: 'nearest' });
+  });
+  $('diario-chiudi').addEventListener('click', function () { $('diario').hidden = true; $('diario-apri').hidden = false; giorniAperti = []; inCorrezione = null; });
+  $('diario-condividi').addEventListener('click', function () {
+    // Per il dottore basta il riassunto di ogni giorno.
+    var righe = ['Diario delle dosi' + (nomeCompleto() ? ' di ' + nomeCompleto() : '') + ' (ultimi 14 giorni):'];
+    giorniDiario().forEach(function (d) {
+      var r = riassunto(d.voci);
+      righe.push('• ' + etichettaGiorno(d.g) + (d.g === iso(new Date()) ? ' (finora)' : '') + ': ' + r.charAt(0).toLowerCase() + r.slice(1));
+    });
+    condividi('Diario delle dosi', righe.join('\n'));
+  });
+
+  // --- annotazioni per il dottore ---
+  // Domande da fare alla prossima visita: si spuntano quando sono state chieste e si possono togliere.
+  var note = leggi('note', []);
+  function salvaNote() { scrivi('note', note); disegnaNote(); }
+  function disegnaNote() {
+    var ul = $('note-lista'); ul.textContent = '';
+    // Prima quelle da chiedere (le più recenti in cima), in fondo quelle già chieste.
+    note.slice().sort(function (a, b) { return (a.fatta ? 1 : 0) - (b.fatta ? 1 : 0) || b.id - a.id; }).forEach(function (n) {
+      var li = document.createElement('li'); li.className = 'item nota' + (n.fatta ? ' fatta' : '');
+      var c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!n.fatta;
+      c.setAttribute('aria-label', 'Già chiesto: ' + n.testo);
+      c.addEventListener('change', function () { n.fatta = c.checked; salvaNote(); });
+      var corpo = document.createElement('div'); corpo.className = 'body';
+      var t = document.createElement('div'); t.className = 'testo'; t.textContent = n.testo;
+      var d = document.createElement('div'); d.className = 'data'; d.textContent = 'Scritta ' + etichettaGiorno(n.giorno);
+      corpo.appendChild(t); corpo.appendChild(d);
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'btn ghost small'; x.textContent = 'Togli';
+      x.setAttribute('aria-label', 'Togli: ' + n.testo);
+      x.addEventListener('click', function () {
+        note = note.filter(function (y) { return y !== n; }); salvaNote();
+        avviso('Annotazione tolta.', function () { note.push(n); salvaNote(); });
+      });
+      li.appendChild(c); li.appendChild(corpo); li.appendChild(x); ul.appendChild(li);
+    });
+    var daChiedere = note.filter(function (n) { return !n.fatta; }).length;
+    $('note-vuote').hidden = note.length > 0; $('note-tasti').hidden = !note.length;
+    $('note-condividi').hidden = !daChiedere; $('note-pulisci').hidden = daChiedere === note.length;
+    $('riass-dottore').textContent = !daChiedere ? 'Annota cosa chiedere alla prossima visita.'
+      : daChiedere === 1 ? '1 cosa da chiedere.' : daChiedere + ' cose da chiedere.';
+  }
+  $('nota-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var testo = $('nota-testo').value.trim(); if (!testo) return;
+    note.push({ id: Date.now(), testo: testo, giorno: iso(new Date()), fatta: false });
+    this.reset(); salvaNote(); avviso('Annotazione aggiunta.');
+  });
+  $('note-condividi').addEventListener('click', function () {
+    var righe = note.filter(function (n) { return !n.fatta; }).sort(function (a, b) { return a.id - b.id; }).map(function (n) { return '• ' + n.testo; });
+    condividi('Da chiedere al dottore', 'Da chiedere al dottore' + (nomeCompleto() ? ' (' + nomeCompleto() + ')' : '') + ':\n' + righe.join('\n'));
+  });
+  $('note-pulisci').addEventListener('click', function () {
+    var tolte = note.filter(function (n) { return n.fatta; });
+    note = note.filter(function (n) { return !n.fatta; }); salvaNote();
+    avviso(tolte.length === 1 ? 'Tolta 1 annotazione già chiesta.' : 'Tolte ' + tolte.length + ' annotazioni già chieste.',
+      function () { note = note.concat(tolte); salvaNote(); });
+  });
+  disegnaNote();
+
+  // --- salute: pressione, saturazione, glicemia ---
+  // Ogni misura: { id, tipo, giorno: 'YYYY-MM-DD', ora: 'HH:MM', e i valori del suo tipo }.
+  // I limiti sono quelli generali: servono solo a far notare un valore insolito, non a giudicarlo.
+  var misure = leggi('misure', []), misuraAperta = null, tipoAperto = '';
+  var NOMI_MISURA = { pressione: 'Pressione', saturazione: 'Saturazione', glicemia: 'Glicemia' };
+  function salvaMisure() { scrivi('misure', misure); disegnaMisure(); }
+  function valoreMisura(m) {
+    if (m.tipo === 'pressione') return m.max + '/' + m.min + (m.battiti ? ', battiti ' + m.battiti : '');
+    if (m.tipo === 'saturazione') return m.spo2 + '%' + (m.battiti ? ', battiti ' + m.battiti : '');
+    return m.valore + ' mg/dL ' + (m.momento === 'dopo' ? 'dopo il pasto' : 'a digiuno');
+  }
+  function fuoriNorma(m) {
+    var b = m.battiti && (m.battiti < 50 || m.battiti > 100) ? 'battiti ' + (m.battiti < 50 ? 'bassi' : 'alti') : '';
+    if (m.tipo === 'pressione') return m.max >= 140 || m.min >= 90 ? 'Alta' : m.max < 90 || m.min < 60 ? 'Bassa' : b ? b.charAt(0).toUpperCase() + b.slice(1) : '';
+    if (m.tipo === 'saturazione') return m.spo2 < 94 ? 'Bassa' : b ? b.charAt(0).toUpperCase() + b.slice(1) : '';
+    return m.valore < 70 ? 'Bassa' : m.valore > (m.momento === 'dopo' ? 180 : 130) ? 'Alta' : '';
+  }
+  function quandoMisura(m) {
+    var g = m.giorno === iso(new Date()) ? 'Oggi' : m.giorno === iso(new Date(Date.now() - GIORNO)) ? 'Ieri' : giornoBreve(m.giorno);
+    return g + ' alle ' + m.ora;
+  }
+  function ordinate() { return misure.slice().sort(function (a, b) { return (b.giorno + b.ora).localeCompare(a.giorno + a.ora) || b.id - a.id; }); }
+  // La tabella dei valori: ultimi 30 giorni, divisi per tipo, i più recenti in alto. È la stessa che riceve il dottore.
+  var GIORNI_MISURE = 30;
+  function recenti() { var limite = iso(new Date(Date.now() - (GIORNI_MISURE - 1) * GIORNO)); return ordinate().filter(function (m) { return m.giorno >= limite; }); }
+  function disegnaMisure() {
+    var box = $('misure'), form = $('misura-form'); box.textContent = '';
+    if (!misuraAperta) $('misura-casa').appendChild(form);
+    var tutte = ordinate(), ultimi = recenti();
+    ['pressione', 'saturazione', 'glicemia'].forEach(function (tipo) {
+      var queste = ultimi.filter(function (m) { return m.tipo === tipo; });
+      if (!queste.length) return;
+      var grp = document.createElement('div'); grp.className = 'misure-tipo';
+      var t = document.createElement('span'); t.className = 'tag'; t.textContent = NOMI_MISURA[tipo]; grp.appendChild(t);
+      var ul = document.createElement('ul'); ul.className = 'list misure-righe';
+      queste.forEach(function (m) {
+        var f = fuoriNorma(m), li = document.createElement('li'); li.className = 'misura-riga' + (f ? ' fuori-norma' : '');
+        var q = document.createElement('span'); q.className = 'quando-riga'; q.textContent = giornoBreve(m.giorno).replace(/ (\S{3})\S*$/, ' $1') + ' ' + m.ora;
+        var v = document.createElement('span'); v.className = 'valore'; v.textContent = valoreMisura(m);
+        if (f) { var s = document.createElement('span'); s.className = 'fuori'; s.textContent = ' ' + f; v.appendChild(s); }
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost small'; b.textContent = 'Modifica';
+        b.setAttribute('aria-label', 'Modifica o togli: ' + NOMI_MISURA[tipo] + ' ' + valoreMisura(m) + ' del ' + giornoBreve(m.giorno));
+        b.addEventListener('click', function () { apriMisura(m.tipo, m); });
+        li.appendChild(q); li.appendChild(v); li.appendChild(b); ul.appendChild(li);
+        // Il riquadro per modificare si apre proprio sotto la riga scelta.
+        if (misuraAperta === m) { var dove = document.createElement('li'); dove.appendChild(form); ul.appendChild(dove); }
+      });
+      grp.appendChild(ul); box.appendChild(grp);
+    });
+    $('misure-vuote').hidden = misure.length > 0; $('misure-apri').hidden = !misure.length || !$('misure-tabella').hidden;
+    if (!misure.length) $('misure-tabella').hidden = true;
+    $('misure-vecchie').hidden = ultimi.length > 0;
+    var d = dottore(), testo = testoMisure(), vuota = !ultimi.length;
+    $('misure-whatsapp').hidden = !d.whatsapp || vuota; $('misure-email').hidden = !d.email || vuota; $('misure-condividi').hidden = vuota;
+    $('misure-whatsapp').href = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(testo);
+    $('misure-email').href = 'mailto:' + d.email + '?subject=' + encodeURIComponent('Le mie misure') + '&body=' + encodeURIComponent(testo);
+    $('misure-condividi').textContent = d.whatsapp || d.email ? 'Condividi in un altro modo' : 'Condividi';
+    var ultima = tutte[0];
+    $('riass-salute').textContent = ultima ? 'Ultima: ' + NOMI_MISURA[ultima.tipo].toLowerCase() + ' ' + valoreMisura(ultima).split(',')[0] + ', ' + quandoMisura(ultima).charAt(0).toLowerCase() + quandoMisura(ultima).slice(1) + '.'
+      : 'Pressione, saturazione e glicemia.';
+  }
+  $('misure-apri').addEventListener('click', function () {
+    $('misure-tabella').hidden = false; disegnaMisure(); $('misure-tabella').scrollIntoView({ block: 'nearest' });
+  });
+  $('misure-chiudi').addEventListener('click', function () { chiudiMisura(); $('misure-tabella').hidden = true; disegnaMisure(); });
+  function testoMisure() {
+    var righe = [];
+    ['pressione', 'saturazione', 'glicemia'].forEach(function (tipo) {
+      var queste = recenti().filter(function (m) { return m.tipo === tipo; });
+      if (!queste.length) return;
+      righe.push('', NOMI_MISURA[tipo] + ':');
+      queste.forEach(function (m) { righe.push('• ' + giornoBreve(m.giorno) + ' alle ' + m.ora + ': ' + valoreMisura(m)); });
+    });
+    return 'Buongiorno dottore, le mando le misure' + (nomeCompleto() ? ' di ' + nomeCompleto() : '') + ' degli ultimi 30 giorni.\n' + righe.join('\n');
+  }
+  // Apre il riquadro per una misura nuova del tipo scelto, oppure per correggere una misura già scritta.
+  function apriMisura(tipo, m) {
+    misuraAperta = m || null; tipoAperto = tipo;
+    var f = $('misura-form'); f.reset();
+    $('misura-titolo').textContent = (m ? 'Modifica: ' : '') + NOMI_MISURA[tipo];
+    f.querySelectorAll('[data-campi]').forEach(function (el) { el.hidden = el.dataset.campi.split(' ').indexOf(tipo) < 0; });
+    $('mis-giorno').value = m ? m.giorno : iso(new Date()); $('mis-giorno').max = iso(new Date());
+    $('mis-ora').value = m ? m.ora : oraAdesso();
+    if (m) {
+      $('mis-max').value = m.max || ''; $('mis-min').value = m.min || ''; $('mis-spo2').value = m.spo2 || '';
+      $('mis-battiti').value = m.battiti || ''; $('mis-glicemia').value = m.valore || '';
+      f.querySelector('[name=mis-momento][value=' + (m.momento === 'dopo' ? 'dopo' : 'digiuno') + ']').checked = true;
+    }
+    $('misura-togli').hidden = !m; f.hidden = false;
+    if (m) disegnaMisure(); else $('misura-casa').appendChild(f);
+    f.scrollIntoView({ block: 'nearest' });
+    var primo = { pressione: 'mis-max', saturazione: 'mis-spo2', glicemia: 'mis-glicemia' }[tipo];
+    if (!m) $(primo).focus();
+  }
+  function chiudiMisura() { $('misura-form').hidden = true; misuraAperta = null; $('misura-casa').appendChild($('misura-form')); }
+  document.querySelectorAll('[data-misura]').forEach(function (b) {
+    b.addEventListener('click', function () { apriMisura(b.dataset.misura); });
+  });
+  $('misura-annulla').addEventListener('click', chiudiMisura);
+  $('misura-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = function (id) { var v = Math.round(+$(id).value); return $(id).value.trim() && v > 0 ? v : 0; };
+    var m = { id: misuraAperta ? misuraAperta.id : Date.now(), tipo: tipoAperto, giorno: $('mis-giorno').value || iso(new Date()), ora: $('mis-ora').value || oraAdesso() };
+    if (tipoAperto === 'pressione') {
+      m.max = n('mis-max'); m.min = n('mis-min'); if (n('mis-battiti')) m.battiti = n('mis-battiti');
+      if (!m.max || !m.min) { avviso('Scrivi la massima e la minima.'); return; }
+      if (m.min >= m.max || m.max > 300) { avviso('Controlla i numeri: la massima è il numero più alto.'); return; }
+    } else if (tipoAperto === 'saturazione') {
+      m.spo2 = n('mis-spo2'); if (n('mis-battiti')) m.battiti = n('mis-battiti');
+      if (!m.spo2 || m.spo2 > 100 || m.spo2 < 50) { avviso('Scrivi la saturazione: un numero fino a 100.'); return; }
+    } else {
+      m.valore = n('mis-glicemia'); m.momento = $('misura-form').querySelector('[name=mis-momento]:checked').value;
+      if (!m.valore || m.valore > 700) { avviso('Scrivi il valore della glicemia.'); return; }
+    }
+    if (m.giorno > iso(new Date())) { avviso('Il giorno non può essere nel futuro.'); return; }
+    var prima = misuraAperta;
+    misure = misure.filter(function (x) { return x !== prima; }); misure.push(m);
+    chiudiMisura(); salvaMisure();
+    avviso((prima ? 'Misura corretta: ' : NOMI_MISURA[m.tipo] + ' salvata: ') + valoreMisura(m) + '.', function () {
+      misure = misure.filter(function (x) { return x !== m; }); if (prima) misure.push(prima); salvaMisure();
+    });
+  });
+  $('misura-togli').addEventListener('click', function () {
+    var m = misuraAperta; if (!m) return;
+    misure = misure.filter(function (x) { return x !== m; }); chiudiMisura(); salvaMisure();
+    avviso('Misura tolta.', function () { misure.push(m); salvaMisure(); });
+  });
+  $('misure-condividi').addEventListener('click', function () { condividi('Le mie misure', testoMisure()); });
+  disegnaMisure();
+
+  // --- copia di sicurezza ---
+  // Un file con tutto quello che serve per rimettere l'app com'era, anche su un altro telefono.
+  var daRipristinare = null;
+  function aggiornaCopia() {
+    var ultima = leggi('copia-data', '');
+    $('copia-stato').textContent = (ultima ? 'Ultima copia salvata ' + etichettaGiorno(ultima) + '. ' : '') +
+      'Medicine, misure e annotazioni sono salvate solo su questo telefono: tieni una copia nelle note, nella mail o su iCloud. Se cambi o perdi il telefono, la ricarichi da qui con «Ripristina».';
+  }
+  $('copia-salva').addEventListener('click', function () {
+    var testo = JSON.stringify({ app: 'le-mie-medicine', versione: 1, salvata: iso(new Date()), lista: medicine, dottore: dottore(),
+      famiglia: numeroFamiglia(), diario: diario, note: note, misure: misure, persona: nomePersona(), cognome: leggi('cognome', '') }, null, 1);
+    // Sempre lo stesso nome per ogni persona, senza data: salvando nello stesso posto il telefono chiede «Sostituisci?»
+    // e resta un file solo. La data è scritta dentro la copia. Con più persone, chi non ha nome usa «Persona 2» e così via.
+    var chi = (profili().length > 1 ? etichettaDi(PROFILO) : nomePersona()).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var nome = 'medicine-' + (chi ? chi + '-' : '') + 'copia.json', file = null;
+    try { file = new File([testo], nome, { type: 'application/json' }); } catch (e) {}
+    function fatto() { scrivi('copia-data', iso(new Date())); aggiornaCopia(); avviso('Copia salvata. Conservala in un posto sicuro.'); }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // Solo il file, senza titolo: sull'iPhone il titolo diventerebbe un secondo file salvato accanto alla copia.
+      navigator.share({ files: [file] }).then(fatto, function () {});
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([testo], { type: 'application/json' })); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    fatto();
+  });
+  $('copia-file').addEventListener('change', function () {
+    var f = this.files[0]; this.value = '';
+    if (!f) return;
+    f.text().then(function (t) {
+      var d = JSON.parse(t);
+      if (!d || d.app !== 'le-mie-medicine' || !Array.isArray(d.lista)) throw new Error('file sbagliato');
+      daRipristinare = d;
+      $('copia-testo').textContent = 'La copia del ' + etichettaGiorno(d.salvata || iso(new Date())) + ' contiene ' +
+        (d.lista.length === 1 ? '1 medicina' : d.lista.length + ' medicine') + '. Sostituisce quelle che hai adesso (' + medicine.length + '). Vuoi continuare?';
+      $('copia-conferma').hidden = false; $('copia-conferma').scrollIntoView({ block: 'nearest' });
+    }).catch(function () { avviso('Questo file non è una copia di «Le mie medicine».'); });
+  });
+  $('copia-annulla').addEventListener('click', function () { daRipristinare = null; $('copia-conferma').hidden = true; });
+  $('copia-sostituisci').addEventListener('click', function () {
+    var d = daRipristinare; if (!d) return;
+    medicine = d.lista;
+    if (d.dottore) scrivi('dottore', d.dottore);
+    if (typeof d.famiglia === 'string') scrivi('famiglia', d.famiglia);
+    diario = Array.isArray(d.diario) ? d.diario : []; scrivi('diario', diario);
+    if (Array.isArray(d.note)) { note = d.note; salvaNote(); }
+    if (Array.isArray(d.misure)) { misure = d.misure; salvaMisure(); }
+    if (typeof d.cognome === 'string') scrivi('cognome', d.cognome);
+    if (typeof d.persona === 'string') { scrivi('persona', d.persona); aggiornaNome(); }
+    daRipristinare = null; $('copia-conferma').hidden = true;
+    salva(); avviso('Copia ripristinata: ' + (medicine.length === 1 ? '1 medicina.' : medicine.length + ' medicine.'));
+  });
+  aggiornaCopia();
+
+  // --- di chi sono le medicine ---
+  // Con il nome, il titolo diventa «Le medicine di …» e il nome compare nei messaggi che escono dall'app.
+  function nomePersona() { return leggi('persona', ''); }
+  // Per il dottore: nome e cognome. Il titolo e le notifiche usano solo il nome.
+  function nomeCompleto() { return [nomePersona(), leggi('cognome', '')].filter(Boolean).join(' '); }
+  function titoloApp() { return nomePersona() ? 'Le medicine di ' + nomePersona() : 'Le mie medicine'; }
+  function aggiornaNome() {
+    $('titolo').textContent = titoloApp(); document.title = titoloApp();
+    $('nome-cambia').textContent = nomePersona() ? 'Cambia nome' : 'Scrivi il nome di chi le prende';
+    $('nome-stato').textContent = nomePersona() ? 'Il titolo è «' + titoloApp() + '».' + (leggi('cognome', '') ? ' Per il dottore: «' + nomeCompleto() + '».' : ' Il nome compare anche nei messaggi per il dottore e la famiglia.')
+      : 'Con il nome il titolo diventa «Le medicine di …», e il nome compare nei messaggi per il dottore e la famiglia.';
+  }
+  $('nome-cambia').addEventListener('click', function () {
+    $('nome-form').hidden = false; $('nome-cambia').hidden = true;
+    $('nome-persona').value = nomePersona(); $('cognome-persona').value = leggi('cognome', ''); $('nome-persona').focus();
+  });
+  $('nome-annulla').addEventListener('click', function () { $('nome-form').hidden = true; $('nome-cambia').hidden = false; });
+  $('nome-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = $('nome-persona').value.trim().replace(/\s+/g, ' ');
+    scrivi('persona', nome); scrivi('cognome', $('cognome-persona').value.trim().replace(/\s+/g, ' '));
+    $('nome-form').hidden = true; $('nome-cambia').hidden = false; aggiornaNome(); disegna();
+    avviso(nome ? 'Fatto: ora sono «Le medicine di ' + nome + '».' : 'Nome tolto.');
+  });
+  aggiornaNome();
+
+  // --- persone ---
+  // L'elenco delle persone di questo telefono: '' è la prima (le chiavi di sempre), le altre hanno un codice «p…».
+  function profili() { var l = leggi('profili', []); return l.length ? l : ['']; }
+  function nomeDi(id) { return leggi('persona', '', id); }
+  // Senza nome, una persona si chiama «Persona 1», «Persona 2»… secondo il suo posto nell'elenco.
+  function etichettaDi(id) { return nomeDi(id) || 'Persona ' + (profili().indexOf(id) + 1); }
+  function cambiaPersona(id) { scrivi('profilo', id); location.replace(location.pathname); }
+  // Quante dosi di quella persona sono già all'ora e non ancora segnate (per il pallino sul suo nome).
+  function daSegnare(id) {
+    var d = new Date(), oggi = iso(d), ora = oraAdesso(), g = leggi('dosi', {}, id), fatte = g.giorno === oggi ? g.fatte || [] : [];
+    return leggi('lista', [], id).reduce(function (n, m) {
+      if (!prende(m, d)) return n;
+      return n + (m.orari || []).filter(function (o) {
+        return o <= ora && !(m.dal === oggi && m.dalleOre && o < m.dalleOre) && fatte.indexOf(m.id + '|' + o) < 0;
+      }).length;
+    }, 0);
+  }
+  function disegnaPersone() {
+    var elenco = profili(), box = $('persone'); box.textContent = '';
+    box.hidden = elenco.length < 2;
+    elenco.forEach(function (id) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'persona' + (id === PROFILO ? ' attiva' : '');
+      b.textContent = etichettaDi(id);
+      var n = id === PROFILO ? 0 : daSegnare(id);
+      if (n) { var s = document.createElement('span'); s.className = 'pallino'; s.textContent = n; s.setAttribute('aria-label', n + ' da segnare'); b.appendChild(s); }
+      if (id !== PROFILO) b.addEventListener('click', function () { cambiaPersona(id); });
+      else b.setAttribute('aria-current', 'true');
+      box.appendChild(b);
+    });
+    // In Impostazioni: l'elenco con i tasti per aprire o togliere.
+    var ul = $('persone-lista'); ul.textContent = '';
+    elenco.forEach(function (id) {
+      var li = document.createElement('li'); li.className = 'item riga';
+      var corpo = document.createElement('div'); corpo.className = 'body';
+      var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = etichettaDi(id);
+      var sot = document.createElement('div'); sot.className = 'muted'; sot.textContent = (id === PROFILO ? 'Aperta adesso. ' : '') + (id === '' ? 'Prima persona.' : '');
+      corpo.appendChild(nm); corpo.appendChild(sot); li.appendChild(corpo);
+      var tasti = document.createElement('div'); tasti.className = 'tasti-dose';
+      if (id !== PROFILO) { var a = document.createElement('button'); a.type = 'button'; a.className = 'btn small'; a.textContent = 'Apri'; a.addEventListener('click', function () { cambiaPersona(id); }); tasti.appendChild(a); }
+      if (id !== '') { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn ghost small'; x.textContent = 'Togli'; x.addEventListener('click', function () { togliPersona(id); }); tasti.appendChild(x); }
+      li.appendChild(tasti); ul.appendChild(li);
+    });
+    $('persone-senza-nome').hidden = elenco.length < 2 || elenco.every(function (id) { return !!nomeDi(id); });
+    $('sub-persone').textContent = elenco.length < 2 ? 'Aggiungi un familiare di cui segui le medicine.' : elenco.map(etichettaDi).join(', ') + '.';
+  }
+  $('persona-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = $('persona-nuova').value.trim().replace(/\s+/g, ' ');
+    var id = 'p' + Date.now().toString(36), elenco = profili();
+    elenco.push(id); scrivi('profili', elenco); if (nome) scrivi('persona', nome, id);
+    cambiaPersona(id);
+  });
+  function togliPersona(id) {
+    var nome = etichettaDi(id);
+    if (!confirm('Togliere ' + nome + '? Le sue medicine, il diario e le misure su questo telefono verranno cancellati e non riceverai più i suoi avvisi. Se vuoi, prima apri la sua pagina e salva una copia di sicurezza.')) return;
+    // Al server mando un elenco vuoto: così smette subito con i suoi avvisi.
+    var codice = leggi('dispositivo', '', id);
+    if (codice && !senzaServizio) fetch(SERVIZIO + 'api/stato', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dispositivo: codice, principale: PRINCIPALE,
+      medicine: [], giornata: { giorno: '', fatte: [] }, fuso: new Date().getTimezoneOffset(), ricevute: [], push: null }) }).catch(function () {});
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('medicine.' + id + '.') === 0) localStorage.removeItem(k); }); } catch (err) {}
+    scrivi('profili', profili().filter(function (x) { return x !== id; }));
+    if (id === PROFILO) cambiaPersona(''); else { disegnaPersone(); avviso(nome + ' tolta dall\'elenco.'); }
+  }
+  disegnaPersone();
+
+  // --- far provare l'app ---
+  // L'indirizzo da far girare: una pagina di ingresso con un nome pulito, che porta all'app (che resta dov'è).
+  var INDIRIZZO_APP = 'https://lemiemedicine.github.io/';
+  $('consiglia-manda').addEventListener('click', function () {
+    var testo = 'Ti consiglio «Le mie medicine»: ricorda gli orari delle medicine, tiene il conto delle scatole e prepara la ricetta per il dottore. È gratis. ' +
+      'Tocca il collegamento e segui la guida per mettere l\'app sulla schermata del telefono:';
+    if (navigator.share) { navigator.share({ text: testo, url: INDIRIZZO_APP }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(testo + ' ' + INDIRIZZO_APP).then(function () { avviso('Messaggio copiato: incollalo in WhatsApp o in un SMS.'); }); }
+    catch (e) { avviso('Indirizzo dell\'app: ' + INDIRIZZO_APP); }
+  });
+  // Il codice si disegna con una piccola libreria, scaricata solo quando serve.
+  $('consiglia-qr-apri').addEventListener('click', function () {
+    var box = $('consiglia-qr');
+    box.hidden = !box.hidden; this.textContent = box.hidden ? 'Mostra il codice da inquadrare' : 'Nascondi il codice';
+    if (box.hidden || $('consiglia-codice').childNodes.length) return;
+    function disegnaQR() { new QRCode($('consiglia-codice'), { text: INDIRIZZO_APP, width: 220, height: 220 }); box.scrollIntoView({ block: 'nearest' }); }
+    if (window.QRCode) { disegnaQR(); return; }
+    var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = disegnaQR;
+    s.onerror = function () { $('consiglia-codice').textContent = 'Serve internet per mostrare il codice. Usa «Manda il collegamento».'; };
+    document.head.appendChild(s);
+  });
+
+  // --- benvenuto: mettere l'app sulla schermata Home ---
+  // Aperta dal browser di un telefono (non dall'icona), mostro a tutto schermo come installarla.
+  // Su Android Chrome, se il telefono lo permette, basta il tasto «Installa l'app». ?installa=ios|android serve per provarla dal PC.
+  var installata = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var prova = (/[?&]installa=(ios|android)/.exec(location.search) || [])[1];
+  var sistema = prova || (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Android/.test(navigator.userAgent) ? 'android' : '');
+  $('passo-home').hidden = installata;
+  // Su Android alcune spiegazioni cambiano (per esempio la voce con Comandi c'è solo su iPhone).
+  document.documentElement.classList.toggle('android', sistema === 'android');
+
+  // Il menu delle Impostazioni: sotto ogni voce, com'è adesso.
+  function disegnaImpostazioni() {
+    disegnaPersone();
+    var d = dottore(), copiata = leggi('copia-data', '');
+    $('sub-nome').textContent = nomePersona() ? titoloApp() + '.' : 'Non ancora scritto.';
+    $('sub-dottore').textContent = d.whatsapp ? 'WhatsApp +' + d.whatsapp + '.' : d.email ? d.email : 'Non ancora inserito.';
+    $('sub-copia').textContent = copiata ? 'Ultima copia ' + etichettaGiorno(copiata) + '.' : 'Mai salvata: salvane una.';
+    disegnaNotifiche();
+  }
+  var saltato = false; try { saltato = sessionStorage.getItem('medicine.installa-saltata') === '1'; } catch (e) {}
+  if (sistema && (prova || !installata) && !saltato) {
+    $('installa-' + sistema).hidden = false; $('installa').hidden = false;
+  }
+  $('installa-salta').addEventListener('click', function () {
+    $('installa').hidden = true;
+    try { sessionStorage.setItem('medicine.installa-saltata', '1'); } catch (e) {}
+  });
+  var richiestaInstalla = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); richiestaInstalla = e; $('installa-tasto').hidden = false;
+  });
+  $('installa-tasto').addEventListener('click', function () {
+    if (!richiestaInstalla) return;
+    richiestaInstalla.prompt();
+    richiestaInstalla.userChoice.then(function (r) {
+      richiestaInstalla = null; $('installa-tasto').hidden = true;
+      if (r.outcome === 'accepted') avviso('Fatto! Ora apri l\'app dall\'icona con la capsula.');
+    });
+  });
+
+  // --- Telegram ---
+  // Se l'app è servita dal suo server con un bot di Telegram, gli avvisi arrivano anche con l'app chiusa:
+  // il server tiene una copia di medicine e dosi prese, e scrive lui alla persona e alla famiglia.
+  function casuale() {
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  // DISPOSITIVO è la chiave segreta di questo telefono verso il server; INVITO è il codice che finisce nei collegamenti di Telegram.
+  var DISPOSITIVO = leggi('dispositivo', '') || casuale(), INVITO = leggi('invito', '') || casuale();
+  scrivi('dispositivo', DISPOSITIVO); scrivi('invito', INVITO);
+  // Lo lascio anche dove lo legge il service worker: le notifiche lo mandano al server, che così riconosce sempre questo telefono.
+  // Con più persone, il telefono «principale» è quello della prima persona: con lui le notifiche e la voce valgono per tutte.
+  var PRINCIPALE = PROFILO ? leggi('dispositivo', '', '') || DISPOSITIVO : DISPOSITIVO;
+  try { caches.open('medicine-dati').then(function (c) { return c.put('dispositivo', new Response(PRINCIPALE)); }).catch(function () {}); } catch (e) {}
+  // Pubblicata su GitHub, l'app parla con il server online; servita dal suo server (in casa) usa quello.
+  var SERVIZIO = /\.github\.io$/.test(location.hostname) ? 'https://medicine-server-production.up.railway.app/' : '';
+  var serverAvvisa = leggi('server-avvisa', false), applicate = leggi('applicate', []), senzaServizio = false, bot = '';
+  // --- notifiche dell'app ---
+  // Il server, all'ora della medicina, sveglia il telefono e la notifica compare anche con l'app chiusa.
+  // Funziona con l'app aperta dall'icona della Home (su iPhone serve iOS 16.4 o successivo).
+  function registrazione() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.reject(new Error('non disponibili'));
+    return Promise.race([navigator.serviceWorker.ready, new Promise(function (ok, no) { setTimeout(function () { no(new Error('tempo scaduto')); }, 4000); })]);
+  }
+  function iscrizione() {
+    return registrazione().then(function (r) { return r.pushManager.getSubscription(); }).catch(function () { return null; });
+  }
+  function chiaveDaTesto(t) {
+    var b = atob(t.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function notificheDisponibili() { return 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator; }
+  // Iscrive il telefono alle notifiche del server (serve il permesso già dato).
+  function iscriviti() {
+    return Promise.all([registrazione(), fetch(SERVIZIO + 'api/push-chiave').then(function (r) { return r.json(); })]).then(function (v) {
+      var opzioni = { userVisibleOnly: true, applicationServerKey: chiaveDaTesto(v[1].chiave) };
+      // Se il server ha cambiato chiave, l'iscrizione vecchia va tolta prima di rifarla.
+      return v[0].pushManager.subscribe(opzioni).catch(function () {
+        return v[0].pushManager.getSubscription().then(function (s) { return s && s.unsubscribe(); }).then(function () { return v[0].pushManager.subscribe(opzioni); });
+      });
+    }).then(function () { sincronizza(); disegnaNotifiche(); });
+  }
+  // In prima pagina il riquadro compare solo se le notifiche sono spente; in Impostazioni c'è sempre lo stato.
+  function disegnaNotifiche() {
+    if (!notificheDisponibili() || senzaServizio) {
+      $('notifiche-avviso').hidden = true; $('notifiche-attiva-imp').hidden = true;
+      $('notifiche-stato').textContent = 'Su questo telefono le notifiche dell\'app non sono disponibili. Su iPhone servono iOS 16.4 o successivo e l\'app aperta dall\'icona della schermata Home.';
+      return;
+    }
+    iscrizione().then(function (s) {
+      var attive = !!(s && Notification.permission === 'granted');
+      $('notifiche-avviso').hidden = attive; $('notifiche-attiva-imp').hidden = attive || Notification.permission === 'denied';
+      $('sub-notifiche').textContent = attive ? 'Notifiche attive.' : 'Notifiche spente: entra qui per attivarle.';
+      $('notifiche-stato').textContent = attive ? 'Attive: all\'ora di ogni medicina arriva un avviso, anche con l\'app chiusa, ripetuto ogni minuto finché non premi «L\'ho presa» o «Saltata».'
+        : Notification.permission === 'denied' ? 'Spente: le hai negate. Per riattivarle vai in Impostazioni del telefono → Notifiche → Le mie medicine.'
+        : 'Spente: tocca il tasto qui sotto e scegli «Consenti».';
+    });
+  }
+  function attivaNotifiche() {
+    // Il permesso si può chiedere solo dopo un tocco: per questo c'è il tasto.
+    Promise.resolve(Notification.requestPermission()).then(function (p) {
+      if (p !== 'granted') { avviso('Notifiche non permesse: puoi attivarle dalle Impostazioni del telefono.'); disegnaNotifiche(); return; }
+      return iscriviti().then(function () { avviso('Notifiche attive: ti avviso all\'ora di ogni medicina.'); });
+    }).catch(function () { avviso('Non riesco ad attivare le notifiche su questo telefono.'); });
+  }
+  $('notifiche-attiva').addEventListener('click', attivaNotifiche);
+  $('notifiche-attiva-imp').addEventListener('click', attivaNotifiche);
+
+  // --- accesso ---
+  // Il server dice se questo telefono è approvato. Se non lo è, una schermata chiede il nome e manda la richiesta;
+  // l'app si sblocca da sola al primo controllo dopo l'approvazione (ogni mezzo minuto, o alla riapertura).
+  function disegnaAccesso(accesso) {
+    var bloccata = accesso !== 'approvato';
+    $('accesso').hidden = !bloccata;
+    if (!bloccata) return;
+    var inviata = accesso === 'attesa' && leggi('accesso-chiesto', false);
+    $('accesso-form').hidden = inviata; $('accesso-attesa').hidden = !inviata; $('accesso-rifiutato').hidden = accesso !== 'rifiutato';
+  }
+  if (leggi('accesso', '') && leggi('accesso', '') !== 'approvato') disegnaAccesso(leggi('accesso', ''));
+  $('accessi-vai').addEventListener('click', function () { setTimeout(function () { $('accessi').scrollIntoView({ block: 'start' }); }, 0); });
+  $('accesso-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = $('accesso-nome').value.trim(); if (!nome) return;
+    fetch(SERVIZIO + 'api/richiesta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dispositivo: DISPOSITIVO, nome: nome }) })
+      .then(function (r) { if (!r.ok) throw new Error('servizio'); return r.json(); })
+      .then(function (r) { scrivi('accesso-chiesto', true); scrivi('accesso', r.accesso); disegnaAccesso(r.accesso); if (r.accesso === 'approvato') sincronizza(); })
+      .catch(function () { avviso('Non riesco a mandare la richiesta: controlla di essere collegato a internet e riprova.'); });
+  });
+  // Sul telefono di chi gestisce l'app: le richieste da approvare e chi ha già l'accesso.
+  function decidi(chi, esito, nome) {
+    if (esito === 'rifiutato' && !confirm('Vuoi davvero togliere l\'accesso a ' + nome + '? Non riceverà più gli avvisi.')) return;
+    fetch(SERVIZIO + 'api/accesso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dispositivo: PRINCIPALE, chi: chi, esito: esito }) })
+      .then(function (r) { if (!r.ok) throw new Error('servizio'); return r.json(); })
+      .then(function (r) { disegnaAccessi(r.richieste || []); avviso(esito === 'approvato' ? 'Accesso dato a ' + nome + '.' : 'Accesso negato a ' + nome + '.'); })
+      .catch(function () { avviso('Non riesco a collegarmi al servizio: riprova fra poco.'); });
+  }
+  function disegnaAccessi(elenco) {
+    var attesa = elenco.filter(function (x) { return x.accesso === 'attesa'; }), dentro = elenco.filter(function (x) { return x.accesso === 'approvato' && x.nome; });
+    // I telefoni collegati prima delle richieste non hanno un nome (il tuo aperto da Safari, quelli di prova): li conto soltanto.
+    var senzaNome = elenco.filter(function (x) { return x.accesso === 'approvato' && !x.nome; }).length;
+    $('accessi-nessuna').hidden = attesa.length > 0;
+    $('accessi-vecchi').hidden = !senzaNome;
+    $('accessi-vecchi').textContent = (dentro.length ? 'In più, ' : '') + (senzaNome === 1 ? '1 telefono collegato' : senzaNome + ' telefoni collegati') + ' prima delle richieste di accesso (per esempio il tuo aperto da Safari o quelli delle prove).';
+    [['accessi-attesa', attesa], ['accessi-approvati', dentro]].forEach(function (c) {
+      var ul = $(c[0]); ul.textContent = '';
+      c[1].forEach(function (x) {
+        var li = document.createElement('li'); li.className = 'item riga' + (x.accesso === 'attesa' ? ' warn' : '');
+        var corpo = document.createElement('div'); corpo.className = 'body';
+        var n = document.createElement('div'); n.className = 'name'; n.textContent = x.nome || 'Telefono senza nome (collegato prima)';
+        corpo.appendChild(n);
+        if (x.quando) { var q = document.createElement('div'); q.className = 'muted'; q.textContent = 'Richiesta del ' + new Date(x.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }); corpo.appendChild(q); }
+        li.appendChild(corpo);
+        var tasti = document.createElement('div'); tasti.className = 'tasti-dose';
+        (x.accesso === 'attesa' ? [['Approva', 'approvato', 'btn ok small'], ['Rifiuta', 'rifiutato', 'btn ghost small']] : [['Togli accesso', 'rifiutato', 'btn ghost small']]).forEach(function (t) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = t[2]; b.textContent = t[0];
+          b.addEventListener('click', function () { decidi(x.id, t[1], x.nome || 'questo telefono'); });
+          tasti.appendChild(b);
+        });
+        li.appendChild(tasti); ul.appendChild(li);
+      });
+    });
+    $('sub-accessi').textContent = !attesa.length ? 'Nessuna richiesta in attesa.' : attesa.length === 1 ? '1 richiesta da guardare.' : attesa.length + ' richieste da guardare.';
+    // In prima pagina un avviso giallo, finché ci sono richieste da guardare.
+    $('accessi-avviso').hidden = !attesa.length;
+    $('accessi-avviso-testo').textContent = attesa.length === 1 ? (attesa[0].nome || 'Qualcuno') + ' chiede di usare l\'app.' : attesa.length + ' persone chiedono di usare l\'app.';
+  }
+
+  function sincronizza() {
+    if (senzaServizio) return;
+    var g = giornata();
+    iscrizione().then(function (s) {
+      return fetch(SERVIZIO + 'api/stato', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dispositivo: DISPOSITIVO, invito: INVITO,
+        principale: PROFILO ? PRINCIPALE : '', nomeAvvisi: profili().length > 1 ? etichettaDi(PROFILO) : '',
+        // Dalla prima persona: chi c'è davvero su questo telefono. Il server cancella le persone tolte nel frattempo.
+        persone: PROFILO ? undefined : profili().filter(Boolean).map(function (id) { return leggi('dispositivo', '', id); }).filter(Boolean),
+        // Le medicine partono solo da un telefono approvato.
+        medicine: leggi('accesso', '') === 'approvato' ? medicine : [], giornata: { giorno: g.giorno, fatte: g.fatte }, fuso: new Date().getTimezoneOffset(), ricevute: applicate,
+        push: s && Notification.permission === 'granted' ? { endpoint: s.endpoint } : null,
+        // Memory: così il servizio lo avvisa anche quando una dose si segna dall'orologio, senza aprire l'app
+        memory: conMemory ? leggi('memory-codice', '') : '', nomeMemory: etichettaDi(PROFILO),
+        esiti: diario.filter(function (e) { return e.g === g.giorno; }).reduce(function (o, e) { if (e.esito === 'presa' || e.esito === 'saltata') o[e.k] = e.esito; return o; }, {}) }) });
+    })
+      .then(function (r) {
+        // Senza server (per esempio su un sito di soli file) l'app resta com'è e smette di chiedere.
+        if (r.status === 404 || r.status === 405) senzaServizio = true;
+        if (!r.ok) throw new Error('servizio');
+        return r.json();
+      }).then(function (r) {
+        // Accesso: finché chi gestisce l'app non approva questo telefono, l'app resta bloccata.
+        var accesso = r.accesso || 'approvato', prima = leggi('accesso', '');
+        scrivi('accesso', accesso); disegnaAccesso(accesso);
+        if (accesso !== 'approvato') return;
+        // Appena approvato mando subito le medicine vere (prima ne mandavo un elenco vuoto).
+        if (prima !== 'approvato') { sincronizza(); return; }
+        $('riga-accessi').hidden = !r.amministratore;
+        if (r.amministratore) disegnaAccessi(r.richieste || []);
+        var tg = r.telegram; bot = tg ? tg.bot : ''; tgFamiglia = tg ? tg.famiglia : 0; disegnaFamiglia();
+        // Con almeno un familiare su Telegram gli avvisi alla famiglia li manda il server: qui non preparo quelli di WhatsApp.
+        serverAvvisa = !!(tg && tg.famiglia > 0); scrivi('server-avvisa', serverAvvisa);
+        $('telegram').hidden = !tg;
+        if (tg) {
+          $('tg-famiglia').textContent = tg.famiglia === 0 ? 'Nessun familiare collegato. Manda il collegamento a chi deve ricevere gli avvisi.'
+            : tg.famiglia === 1 ? '1 familiare collegato: riceve gli avvisi da solo.' : tg.famiglia + ' familiari collegati: ricevono gli avvisi da soli.';
+        }
+        // Dosi segnate fuori dall'app (Telegram o i tasti della notifica su Android): le segno anche qui,
+        // tolgo dalla scorta quelle prese, poi lo dico al server.
+        var nuove = (r.prese || []).filter(function (e) { return applicate.indexOf(e.giorno + '#' + e.chiave) < 0; });
+        if (!nuove.length) return;
+        nuove.forEach(function (e) {
+          applicate.push(e.giorno + '#' + e.chiave);
+          var id = e.chiave.split('|')[0], m = medicine.filter(function (x) { return String(x.id) === id; })[0], oggi = giornata();
+          var esito = e.esito === 'saltata' ? 'saltata' : 'presa';
+          if (m && m.orari.length && esito === 'presa') m.rimaste = Math.max(0, m.rimaste - m.alGiorno / m.orari.length);
+          if (e.giorno === oggi.giorno && oggi.fatte.indexOf(e.chiave) < 0) { oggi.fatte.push(e.chiave); scrivi('dosi', oggi); }
+          if (m) annota(e.giorno, m, e.chiave.split('|')[1], esito, e.alle);
+        });
+        applicate = applicate.slice(-100); scrivi('applicate', applicate);
+        salva();
+      }).catch(function () { if (senzaServizio) { $('telegram').hidden = true; $('voce').hidden = true; } });
+  }
+  // L'indirizzo personale che Comandi chiede ogni minuto: risponde con la frase da dire finché c'è una dose da segnare.
+  $('voce-copia').addEventListener('click', function () {
+    var url = (SERVIZIO || location.origin + '/') + 'api/voce/' + PRINCIPALE;
+    sincronizza();
+    try { navigator.clipboard.writeText(url).then(function () { avviso('Indirizzo copiato: incollalo in Comandi.'); }, function () { avviso('Non riesco a copiarlo: ' + url); }); }
+    catch (e) { avviso('Non riesco a copiarlo: ' + url); }
+  });
+  // L'indirizzo per «Ho preso la medicina» dall'Apple Watch: vale per tutte le persone di questo telefono.
+  $('orologio-copia').addEventListener('click', function () {
+    var url = (SERVIZIO || location.origin + '/') + 'api/presa/' + PRINCIPALE;
+    try { navigator.clipboard.writeText(url).then(function () { avviso('Indirizzo copiato: incollalo nel comando «Ho preso la medicina».'); }, function () { avviso('Non riesco a copiarlo: ' + url); }); }
+    catch (e) { avviso('Non riesco a copiarlo: ' + url); }
+  });
+  $('tg-invita').addEventListener('click', function () {
+    var testo = 'Apri questo collegamento e premi «Avvia»: riceverai su Telegram gli avvisi sulle mie medicine.', url = 'https://t.me/' + bot + '?start=f_' + INVITO;
+    if (navigator.share) { navigator.share({ text: testo, url: url }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(testo + ' ' + url).then(function () { avviso('Collegamento copiato: incollalo in un messaggio per la tua famiglia.'); }); }
+    catch (e) { avviso('Non riesco a copiare il collegamento da questo telefono.'); }
+  });
+
+  // Un tasto della notifica ha segnato una dose: chiedo subito al server, così l'app si aggiorna.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'aggiorna') sincronizza(); });
+  // --- Memory ---
+  // Solo nella copia dell'app di Primiano (non in quella che si consiglia agli altri, lemiemedicine.github.io).
+  // A ogni giro, se le scorte sono cambiate dall'ultimo invio, le manda a Memory: tutte le persone del telefono.
+  // (in prova sul PC parla con il Memory di prova)
+  var MEMORY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:4190/api/medicine' : 'https://memory-opbiv.netlify.app/api/medicine';
+  var conMemory = location.hostname !== 'lemiemedicine.github.io';
+  // Le dosi di oggi di una persona (solo le medicine con gli orari): presa, saltata, non segnata (ora passata) o da
+  // prendere (ora non ancora arrivata). Servono al riepilogo della sera di Memory.
+  function dosiDiOggi(id) {
+    var d = new Date(), oggi = iso(d), ora = oraAdesso(), g = leggi('dosi', {}, id), fatte = g.giorno === oggi ? g.fatte || [] : [];
+    var diarioOggi = leggi('diario', [], id).filter(function (e) { return e.g === oggi; }), fuori = [];
+    leggi('lista', [], id).forEach(function (m) {
+      if (!m.orari || !m.orari.length || !prende(m, d) || m.dal > oggi) return;
+      m.orari.forEach(function (o) {
+        if (m.dal === oggi && m.dalleOre && o < m.dalleOre) return;
+        var e = diarioOggi.filter(function (x) { return x.k === m.id + '|' + o; })[0];
+        fuori.push({ nome: m.nome, ora: o, esito: e ? e.esito : fatte.indexOf(m.id + '|' + o) >= 0 ? 'presa' : o <= ora ? 'non segnata' : 'da prendere' });
+      });
+    });
+    return { giorno: oggi, dosi: fuori.sort(function (a, b) { return a.ora.localeCompare(b.ora); }) };
+  }
+  function memoriaDati() {
+    return { persone: profili().map(function (id) {
+      return { nome: etichettaDi(id), oggi: dosiDiOggi(id), medicine: leggi('lista', [], id).map(function (m) {
+        // ogni N giorni (Repatha): a Memory va la media al giorno, così calcola bene quanti giorni bastano
+        var d = { nome: m.nome, restano: Math.round(restano(m) * 100) / 100, alGiorno: m.ogni ? Math.round(m.alGiorno / m.ogni * 10000) / 10000 : m.alGiorno, tipo: m.tipo };
+        if (m.ogni) { d.ogni = m.ogni; d.dose = m.alGiorno; }
+        return d;
+      }) };
+    }) };
+  }
+  function memoriaStato() { return leggi('memory-stato', {}); }
+  function disegnaMemoria() {
+    $('riga-memory').hidden = !conMemory;
+    var s = memoriaStato(), collegata = !!leggi('memory-codice', '');
+    var testo = !collegata ? 'Non collegata.' : s.errore ? s.errore : s.quando ? 'Collegata · ultimo invio ' + new Date(s.quando).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Collegata.';
+    $('sub-memory').textContent = testo; $('memory-stato').textContent = testo;
+    $('memory-entra').hidden = collegata; $('memory-collega').hidden = collegata; $('memory-scollega').hidden = !collegata;
+  }
+  function mandaMemoria(sempre) {
+    var codice = leggi('memory-codice', '');
+    if (!conMemory || !codice) return;
+    var dati = JSON.stringify(memoriaDati()), s = memoriaStato();
+    if (!sempre && s.inviato === dati && !s.errore) return;
+    fetch(MEMORY, { method: 'POST', headers: { 'content-type': 'application/json', 'x-memory': codice }, body: dati })
+      .then(function (r) {
+        scrivi('memory-stato', r.ok ? { inviato: dati, quando: new Date().toISOString() } : { inviato: s.inviato, quando: s.quando, errore: r.status === 401 ? 'Memory non accetta il codice.' : 'Memory ha risposto male.' });
+      }, function () { scrivi('memory-stato', { inviato: s.inviato, quando: s.quando, errore: 'Memory non risponde: serve internet.' }); })
+      .then(disegnaMemoria);
+  }
+  $('memory-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = $('memory-codice').value.trim(); if (!c) return;
+    scrivi('memory-codice', c); scrivi('memory-stato', {}); $('memory-codice').value = ''; $('memory-codice').blur();
+    disegnaMemoria(); mandaMemoria(true); sincronizza();
+  });
+  $('memory-scollega').addEventListener('click', function () { scrivi('memory-codice', ''); scrivi('memory-stato', {}); disegnaMemoria(); sincronizza(); });
+  disegnaMemoria();
+
+  function giro() { disegnaPersone(); chiudiGiornata(); disegna(); controllaDosi(); sincronizza(); mandaMemoria(); }
+  // All'avvio: se il permesso c'è già ma manca l'iscrizione (per esempio dopo un aggiornamento), la rifaccio da solo.
+  disegnaNotifiche();
+  if (notificheDisponibili() && Notification.permission === 'granted') iscrizione().then(function (s) { if (!s) iscriviti().catch(function () {}); });
+  setInterval(giro, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) giro(); });
+
+  giro();
+})();
+</script>
+
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>
 </html>
